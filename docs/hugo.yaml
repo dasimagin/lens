@@ -1,0 +1,12 @@
+baseURL: https://dasimagin.github.io/lens/
+title: Lens
+theme: hextra
+
+params:
+  footer:
+    enable: false
+  search:
+    enable: false
+  theme:
+    default: dark
+    displayToggle: false

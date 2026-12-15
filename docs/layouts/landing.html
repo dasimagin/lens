@@ -1,0 +1,11 @@
+{{ define "main" }}
+  <main id="content" class="lens">
+    <h1>{{ .Title }}</h1>
+    <img src="{{ "logo.png" | relURL }}" width="144" height="144" alt="">
+    <p>{{ .Description }}</p>
+    <a href="https://github.com/dasimagin/lens">
+      {{ partial "utils/icon.html" (dict "name" "github" "attributes" `width="20" height="20" aria-hidden="true"`) }}
+      GitHub
+    </a>
+  </main>
+{{ end }}
