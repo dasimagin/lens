@@ -343,3 +343,38 @@ canvas.axes {
     transparent 83%
   );
 }
+kbd {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #818894;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  font: 500 11px system-ui;
+}
+.shortcuts {
+  left: 80px;
+  width: 220px;
+  padding: 8px 12px;
+}
+.shortcuts div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+}
+.shortcuts kbd:first-of-type {
+  margin-left: auto;
+}
+footer select {
+  color-scheme: dark;
+  font: 11px system-ui;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 2px;
+  cursor: pointer;
+}

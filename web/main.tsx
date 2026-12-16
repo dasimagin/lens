@@ -1,3 +1,4 @@
+import { Shortcuts } from "./player/ShortcutHelp";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { LensButton } from "./LensButton";
@@ -11,6 +12,7 @@ import "./style.css";
 
 function App() {
   const [current, update] = useState(() => layout("Default"));
+  const [step, setStep] = useState(1000);
   const [menu, show] = useState("");
   const [tape, setTape] = useState<Recording>();
   const [time, seek] = useState(0);
@@ -93,46 +95,58 @@ function App() {
         >
           <Plus size={17} />
         </button>
-        {menu && (
-          <div className="menu" style={{ left: menu === "file" ? 5 : 43 }}>
-            {menu === "file" ? (
-              <button
-                onClick={() => {
-                  show("");
-                  files.current?.click();
-                }}
-              >
-                <FolderOpen />
-                Open tape...
-              </button>
-            ) : (
-              <>
-                <button onClick={() => add("Info")}>
-                  <Info />
-                  Info
+        <button
+          title="Keyboard shortcuts"
+          aria-label="Keyboard shortcuts"
+          aria-expanded={menu === "keys"}
+          onClick={() => show(menu === "keys" ? "" : "keys")}
+        >
+          <kbd>A</kbd>
+        </button>
+        {menu === "keys" ? (
+          <Shortcuts step={step} />
+        ) : (
+          menu && (
+            <div className="menu" style={{ left: menu === "file" ? 5 : 43 }}>
+              {menu === "file" ? (
+                <button
+                  onClick={() => {
+                    show("");
+                    files.current?.click();
+                  }}
+                >
+                  <FolderOpen />
+                  Open tape...
                 </button>
-                <button onClick={() => add("3D")}>
-                  <Box />
-                  3D
-                </button>
-                <button onClick={() => add("2D")}>
-                  <Square />
-                  2D
-                </button>
-                {current.closed.map((p) => (
-                  <button
-                    key={p.id}
-                    onClick={() => {
-                      update(dock(current, p));
-                      show("");
-                    }}
-                  >
-                    Reopen {p.name}
+              ) : (
+                <>
+                  <button onClick={() => add("Info")}>
+                    <Info />
+                    Info
                   </button>
-                ))}
-              </>
-            )}
-          </div>
+                  <button onClick={() => add("3D")}>
+                    <Box />
+                    3D
+                  </button>
+                  <button onClick={() => add("2D")}>
+                    <Square />
+                    2D
+                  </button>
+                  {current.closed.map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => {
+                        update(dock(current, p));
+                        show("");
+                      }}
+                    >
+                      Reopen {p.name}
+                    </button>
+                  ))}
+                </>
+              )}
+            </div>
+          )
         )}
       </nav>
       <article>
@@ -154,6 +168,9 @@ function App() {
         )}
       </article>
       <Player
+        step={step}
+        setStep={setStep}
+        menuOpen={!!menu}
         key={tape?.name}
         tape={tape}
         data={data}

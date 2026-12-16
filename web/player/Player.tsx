@@ -1,5 +1,6 @@
+import { shortcut, steps, stepLabel } from "./shortcuts";
 import { Timeline } from "./Timeline";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useEffectEvent, useRef } from "react";
 import {
   ChevronUp,
   ChevronDown,
@@ -21,7 +22,13 @@ export function Player({
   time,
   seek,
   data,
+  step,
+  setStep,
+  menuOpen,
 }: {
+  step: number;
+  setStep: (n: number) => void;
+  menuOpen: boolean;
   tape?: Recording;
   time: number;
   seek: (t: number) => void;
@@ -31,19 +38,66 @@ export function Player({
   const [running, play] = useState(false);
   const [speed, setSpeed] = useState(1);
   const end = tape?.duration ?? 0;
+  const anchor = useRef({ time: 0, now: 0 });
+  function position(value: number) {
+    anchor.current = { time: value, now: performance.now() };
+    seek(value);
+  }
+  function togglePlayback() {
+    if (!running) position(time === end ? 0 : time);
+    play(!running);
+  }
+  function rate(value: number) {
+    if (running) position(time);
+    setSpeed(value);
+  }
   useEffect(() => {
     if (!running) return;
     let frame = 0;
-    const start = performance.now();
     function tick(now: number) {
-      const next = time + (now - start) * speed;
+      const next =
+        anchor.current.time + Math.max(0, now - anchor.current.now) * speed;
       seek(Math.min(end, next));
       if (next >= end) play(false);
       else frame = requestAnimationFrame(tick);
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [running, speed, end]);
+  }, [running, speed, end, seek]);
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (
+      !end ||
+      menuOpen ||
+      e.defaultPrevented ||
+      e.isComposing ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey
+    )
+      return;
+    const target = e.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        target.closest(
+          "textarea,select,input:not([type=range]),button:focus-visible",
+        ))
+    )
+      return;
+    if (document.querySelector(":popover-open")) return;
+    const action = shortcut(e.key, e.shiftKey, step, time, end, speed);
+    if (!action) return;
+    e.preventDefault();
+    if (action.play) {
+      if (!e.repeat) togglePlayback();
+    } else if (action.speed !== undefined) rate(action.speed);
+    else if (action.time !== undefined) position(action.time);
+  });
+  useEffect(() => {
+    const listen = (event: KeyboardEvent) => onKey(event);
+    window.addEventListener("keydown", listen);
+    return () => window.removeEventListener("keydown", listen);
+  }, []);
   function jump(t: number) {
     play(false);
     seek(t);
@@ -57,19 +111,31 @@ export function Player({
         <button
           disabled={!end}
           title={running ? "Pause" : "Play"}
-          onClick={() => {
-            if (time === end) seek(0);
-            play(!running);
-          }}
+          onClick={togglePlayback}
         >
           {running ? <Pause /> : <Play />}
         </button>
+        <select
+          aria-label="Jump step"
+          title="Jump step"
+          value={step}
+          onChange={(e) => {
+            setStep(Number(e.target.value));
+            e.currentTarget.blur();
+          }}
+        >
+          {steps.map((ms) => (
+            <option key={ms} value={ms}>
+              {stepLabel(ms)}
+            </option>
+          ))}
+        </select>
         <button disabled={!end} title="End" onClick={() => jump(end)}>
           <SkipForward />
         </button>
         <button
           title="Speed"
-          onClick={() => setSpeed(speed === 4 ? 0.25 : speed * 2)}
+          onClick={() => rate(speed === 4 ? 0.25 : speed * 2)}
         >
           {speed}x
         </button>

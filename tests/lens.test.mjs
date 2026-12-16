@@ -130,3 +130,16 @@ test("float, copy, dock, hide and reopen without sharing the camera", () => {
   expect(restored.closed).toHaveLength(0);
   expect(panelAction(restored, p, "delete").root).toBe(copy);
 });
+
+import { shortcut } from "../web/player/shortcuts";
+test("keyboard seeks use the selected step and respect recording limits", () => {
+  const press = (key, shift = false, speed = 1) =>
+    shortcut(key, shift, 500, 900, 2500, speed);
+  expect(press("ArrowLeft").time).toBe(400);
+  expect(press("ArrowRight").time).toBe(1400);
+  expect(press("ArrowRight", true).time).toBe(2500);
+  expect(press("ArrowLeft", true).time).toBe(0);
+  expect(press("ArrowUp", false, 4).speed).toBe(4);
+  expect(press("ArrowDown", false, 0.25).speed).toBe(0.25);
+  expect(press(" ").play).toBe(true);
+});

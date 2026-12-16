@@ -61,3 +61,11 @@ selection per compatible subtree in views. Keep exact topic names intact.
 Allow duplicating a panel, floating it above the grid, moving and resizing
 it, and docking it again. Store floating bounds as workspace fractions.
 Close hides a panel for reopening from the add menu. Delete removes it.
+
+## Keyboard playback
+
+Put a keycap A after the add button for shortcut help. Space toggles
+playback. Up and Down double and halve speed within 0.25x to 4x. Left and
+Right seek by the step selected next to Play, multiplied by five with
+Shift. Preserve play state during keyboard seeks. Skip shortcuts while
+editing or navigating menus.
