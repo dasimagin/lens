@@ -5,7 +5,7 @@ and panel picker on the left. Place the layout selector on the right.
 Users can add, split, move, resize and close Info, 3D and 2D panels.
 Drag topics from Info to assign them to individual views.
 
-The thin player owns one publication clock. The global scrubber covers the
+The thin player owns one selected clock. The global scrubber covers the
 recording. Its expandable drawer draws actual message times for each topic
 in the cached neighborhood only. Keep the last sample before the window
 for persistent geometry. Do not confuse unloaded time with empty time.
@@ -23,8 +23,7 @@ format with a Tape recording of terrain, a route and a moving robot.
 
 Use the site favicon in the browser tab and its transparent logo in the file menu.
 Center a small, widely spaced silver Lens title in the bar. Keep the player compact.
-Use cool graphite surfaces and a subtle translucent highlight on the top
-bar. Keep panel geometry unchanged and avoid blurring the live viewports.
+Use flat graphite surfaces for panels and toolbars. Keep panel geometry unchanged and avoid blurring the live viewports.
 Keep the original transparent 26 px file icon at top left. Show a single
 soft reflection on hover. Disable tracking for reduced motion.
 
@@ -67,7 +66,7 @@ Close hides a panel for reopening from the add menu. Delete removes it.
 Open Help from the Lens menu in a centered dialog. Dismiss it with Escape,
 the close button or a click on the backdrop. Space toggles
 playback. Up and Down double and halve speed within 0.25x to 4x. Left and
-Right seek by the step selected next to Play, multiplied by five with
+Right seek by the step selected after the clock, multiplied by five with
 Shift. Preserve play state during keyboard seeks. Skip shortcuts while
 editing or navigating menus.
 
@@ -81,4 +80,9 @@ Reserve space for Info text and retain a visible drag target.
 
 Match the player to the 40 px graphite top bar. Emphasize playback and
 elapsed time, distinguish progress from the cache, and keep a generous
-seek target around the thin track. Preserve the order of controls.
+seek target around the thin track. Group back, play and forward, followed by
+speed, the elapsed time menu and the jump step. Use tabular system digits.
+Fade progress toward the start, soften the playhead and mark cache
+coverage separately. The clock menu selects publish (default) or source
+timestamps for index ranges, messages, duration and timeline. Keep elapsed
+time when switching, clamped to the selected duration.

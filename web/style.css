@@ -78,10 +78,6 @@ svg {
 }
 nav {
   z-index: 2;
-  background:
-    linear-gradient(180deg, rgb(225 235 255 / 5%), transparent),
-    rgb(38 42 50 / 82%);
-  box-shadow: inset 0 1px rgb(255 255 255 / 9%);
   height: 40px;
   gap: 4px;
 }
@@ -98,13 +94,6 @@ nav .wordmark {
   text-transform: uppercase;
   color: #e0e5ed;
   pointer-events: none;
-}
-@supports (background-clip: text) {
-  nav .wordmark {
-    background: linear-gradient(175deg, #fff 10%, #e1e6ef 50%, #aab5c5 90%);
-    background-clip: text;
-    color: transparent;
-  }
 }
 article {
   isolation: isolate;
@@ -288,7 +277,6 @@ canvas.axes {
   border: 1px solid #434852;
   border-radius: 6px;
   overflow: hidden;
-  box-shadow: 0 6px 28px #0007;
 }
 .floating header {
   cursor: move;
@@ -363,7 +351,7 @@ section > header {
   position: absolute;
   inset: 0 0 auto;
   z-index: 1;
-  background: rgb(28 31 37 / 93%);
+  background: var(--bar);
 }
 @media (hover: hover) {
   section

@@ -12,10 +12,13 @@ import {
 } from "lucide-react";
 import type { Recording, WindowData } from "../tape/recording";
 function clock(t: number) {
+  const ms = Math.round(t);
   return (
-    String(Math.floor(t / 60000)).padStart(2, "0") +
+    String(Math.floor(ms / 60000)).padStart(2, "0") +
     ":" +
-    ((t % 60000) / 1000).toFixed(3).padStart(6, "0")
+    String(Math.floor(ms / 1000) % 60).padStart(2, "0") +
+    "." +
+    String(ms % 1000).padStart(3, "0")
   );
 }
 export function Player({
@@ -106,17 +109,30 @@ export function Player({
   return (
     <>
       <footer className="player">
-        <button disabled={!end} title="Start" onClick={() => jump(0)}>
-          <SkipBack />
-        </button>
+        <div className="transport">
+          <button disabled={!end} title="Start" onClick={() => jump(0)}>
+            <SkipBack />
+          </button>
+          <button
+            disabled={!end}
+            className="play"
+            title={running ? "Pause" : "Play"}
+            onClick={togglePlayback}
+          >
+            {running ? <Pause /> : <Play />}
+          </button>
+          <button disabled={!end} title="End" onClick={() => jump(end)}>
+            <SkipForward />
+          </button>
+        </div>
         <button
-          disabled={!end}
-          className="play"
-          title={running ? "Pause" : "Play"}
-          onClick={togglePlayback}
+          className="speed"
+          title="Speed"
+          onClick={() => rate(speed === 4 ? 0.25 : speed * 2)}
         >
-          {running ? <Pause /> : <Play />}
+          {speed}x
         </button>
+        <time className="elapsed">{clock(time)}</time>
         <select
           aria-label="Jump step"
           title="Jump step"
@@ -132,17 +148,6 @@ export function Player({
             </option>
           ))}
         </select>
-        <button disabled={!end} title="End" onClick={() => jump(end)}>
-          <SkipForward />
-        </button>
-        <button
-          className="speed"
-          title="Speed"
-          onClick={() => rate(speed === 4 ? 0.25 : speed * 2)}
-        >
-          {speed}x
-        </button>
-        <time className="elapsed">{clock(time)}</time>
         <div className="scrub">
           <div className="rail">
             <div

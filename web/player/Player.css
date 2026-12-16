@@ -1,66 +1,66 @@
 footer.player {
   height: 40px;
-  padding: 0 9px;
-  gap: 5px;
-  background: linear-gradient(#262a31, #1d2026);
-  border-top: 1px solid rgb(218 230 255 / 12%);
-  color: #c7ced9;
+  padding: 0 10px;
+  gap: 6px;
+  border-top: 1px solid var(--edge);
+  color: #b9bfc9;
+}
+.transport {
+  display: flex;
+  align-items: center;
 }
 .player button {
   height: 28px;
   min-width: 28px;
   padding: 0 5px;
-  border-radius: 6px;
-}
-.player .play {
-  border-radius: 50%;
-  background: var(--edge);
 }
 .player .play:enabled {
-  color: #162234;
-  background: #a9caff;
-}
-.player .play:hover:enabled {
-  background: #c6ddff;
+  color: #f2f4f8;
 }
 .player .play svg {
   fill: currentColor;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 .player select,
 .player .speed {
-  height: 24px;
+  height: 26px;
   color-scheme: dark;
-  font: 500 11px system-ui;
+  font: 500 12px system-ui;
   font-variant-numeric: tabular-nums;
   color: inherit;
-  border: 1px solid rgb(220 230 255 / 11%);
-  border-radius: 5px;
-  background: rgb(10 14 20 / 27%);
+  border: 0;
+  background: transparent;
   cursor: pointer;
 }
 .player select {
-  margin-left: 3px;
-  padding: 0 4px;
+  padding: 0 3px;
+  font-size: 11px;
+  color: #a6afbc;
 }
 .player .speed {
-  min-width: 44px;
+  min-width: 42px;
 }
 .player select:hover,
 .player button[aria-expanded="true"] {
   background: var(--edge);
-  color: #d7e7ff;
+  color: #e6ecf5;
 }
 .player time {
-  margin: 0 9px;
-  color: #a7b0bf;
-  font-size: 12px;
+  white-space: nowrap;
+  font:
+    450 13px/1 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.015em;
+  color: #a6aebb;
 }
 .player .elapsed {
-  color: #e4edfa;
+  color: #edf1f6;
+  font-weight: 550;
 }
 .scrub {
+  --thumb: 16px;
   position: relative;
   flex: 1;
   height: 28px;
@@ -69,20 +69,24 @@ footer.player {
 }
 .rail {
   position: absolute;
-  inset-inline: 6px;
-  height: 4px;
-  background: #484f5b;
+  inset-inline: calc(var(--thumb) / 2);
+  height: 3px;
+  background: #393e47;
   border-radius: 2px;
-  overflow: hidden;
 }
 .played,
 .cached {
   position: absolute;
   height: 100%;
-  background: #829fc9;
+  border-radius: inherit;
+}
+.played {
+  background: linear-gradient(to right, #647da450, #7d9dcca6 55%, #b6d8ff);
 }
 .cached {
-  background: #bad7ff;
+  top: 6px;
+  height: 1px;
+  background: #8496af;
 }
 .scrub input {
   appearance: none;
@@ -93,17 +97,34 @@ footer.player {
   height: 100%;
   cursor: pointer;
   accent-color: #bad7ff;
+  --dot: radial-gradient(
+    circle,
+    #f3f8ff 0 26%,
+    #bbdaff 36%,
+    #91c2ff44 46%,
+    transparent 71%
+  );
 }
 .scrub input::-webkit-slider-thumb {
   appearance: none;
-  background: #e1efff;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px #252b35;
+  background: var(--dot);
+  width: var(--thumb);
+  height: var(--thumb);
 }
-.scrub input:hover:enabled::-webkit-slider-thumb {
-  box-shadow: 0 0 0 4px rgb(149 188 255 / 26%);
+.scrub input::-moz-range-thumb {
+  background: var(--dot);
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+}
+.scrub input:hover:enabled {
+  --dot: radial-gradient(
+    circle,
+    white 0 32%,
+    #c0ddff 42%,
+    #91c2ff55 51%,
+    transparent 71%
+  );
 }
 .scrub input:disabled {
   opacity: 0.4;
@@ -115,8 +136,7 @@ footer.player {
     gap: 2px;
   }
   .player time {
-    margin: 0 3px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .player time:not(.elapsed) {
     display: none;
