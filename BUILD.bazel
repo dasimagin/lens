@@ -1,3 +1,6 @@
+load("@npm//:vitest/package_json.bzl", vitest = "bin")
+load("@npm//:vite/package_json.bzl", vite = "bin")
+load("@npm//:typescript/package_json.bzl", tsc = "bin")
 load("@rules_python//python:py_binary.bzl", "py_binary")
 load("@npm//:defs.bzl", "npm_link_all_packages")
 
@@ -15,4 +18,37 @@ genrule(
     outs = ["public/demo.tape/" + name for name in ["meta", "index", "data"]],
     cmd = "$(execpath :generate_demo) $(OUTS)",
     tools = [":generate_demo"],
+)
+
+WEB = glob(["web/**/*.ts", "web/**/*.tsx", "web/**/*.css"]) + [
+    "index.html",
+    "package.json",
+    "tsconfig.json",
+    "vite.config.ts",
+    ":node_modules",
+    "web/lens.ico",
+    "web/lens.png",
+]
+
+vite.vite(
+    name = "build",
+    args = ["build"],
+    srcs = WEB + [":demo"],
+    out_dirs = ["dist"],
+)
+
+vite.vite_binary(
+    name = "dev",
+    data = WEB + [":demo"],
+)
+
+tsc.tsc_test(
+    name = "typecheck",
+    data = WEB,
+)
+
+vitest.vitest_test(
+    name = "test",
+    args = ["run", "tests", "--no-cache"],
+    data = WEB + [":demo", "tests/lens.test.mjs"],
 )

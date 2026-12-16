@@ -1,0 +1,68 @@
+.panel-options {
+  position: fixed;
+  margin: 0;
+  inset: auto;
+  width: min(220px, 100vw - 12px);
+  padding: 5px;
+  background: #202329;
+  border: 1px solid #383c44;
+  border-radius: 7px;
+  box-shadow: 0 6px 22px #0005;
+  color: #dce0e7;
+  cursor: default;
+  color-scheme: dark;
+}
+.panel-options hr {
+  border: 0;
+  border-top: 1px solid var(--edge);
+  margin: 4px;
+}
+.options-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #a8b0bd;
+  padding: 7px 8px 4px;
+}
+.options-topics {
+  max-height: 35vh;
+  overflow: auto;
+}
+.options-topics p {
+  margin: 8px;
+  color: #979da8;
+}
+.panel-options label,
+.panel-options button {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  width: 100%;
+  gap: 9px;
+  padding: 0 8px;
+  height: 28px;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.panel-options label:hover {
+  background: var(--edge);
+}
+.panel-options input {
+  accent-color: #92baff;
+  margin: 0;
+  flex: none;
+}
+.panel-options span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+header > button[popovertarget] {
+  padding: 0;
+  width: 24px;
+}
+header > button[popovertarget] svg {
+  width: 17px;
+  height: 17px;
+}

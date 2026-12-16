@@ -1,0 +1,35 @@
+.lens-glass {
+  position: relative;
+  display: flex;
+  pointer-events: none;
+}
+
+.lens-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 7px 4.5px,
+    rgb(232 243 255 / 55%),
+    rgb(213 233 255 / 22%) 48%,
+    transparent
+  );
+  transform: translate(var(--glint-x, -3px), var(--glint-y, -5px))
+    rotate(-28deg);
+  transition:
+    transform 280ms ease-out,
+    opacity 200ms;
+}
+
+.lens-button:hover .lens-glass::after {
+  opacity: 0.8;
+  transition-duration: 95ms, 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens-glass {
+    --glint-x: -3px;
+    --glint-y: -5px;
+  }
+}
