@@ -1,0 +1,27 @@
+namespace lens;
+
+struct Vec3f { x:float; y:float; z:float; }
+struct Vec2f { x:float; y:float; }
+struct Color { r:ubyte; g:ubyte; b:ubyte; a:ubyte; }
+
+// Each color vector has one RGBA8 value per position.
+// Tape type names select the root table for each topic.
+table Points3D {
+  positions:[Vec3f] (required);
+  colors:[Color] (required);
+}
+
+table LineStrip3D {
+  positions:[Vec3f] (required);
+  colors:[Color] (required);
+}
+
+table Points2D {
+  positions:[Vec2f] (required);
+  colors:[Color] (required);
+}
+
+table LineStrip2D {
+  positions:[Vec2f] (required);
+  colors:[Color] (required);
+}
