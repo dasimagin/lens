@@ -1,3 +1,4 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@npm//:vitest/package_json.bzl", vitest = "bin")
 load("@npm//:vite/package_json.bzl", vite = "bin")
 load("@npm//:typescript/package_json.bzl", tsc = "bin")
@@ -51,4 +52,19 @@ vitest.vitest_test(
     name = "test",
     args = ["run", "tests", "--no-cache"],
     data = WEB + [":demo", "tests/lens.test.mjs"],
+)
+
+cc_binary(
+    name = "examples/waves.so",
+    srcs = ["examples/waves.c"],
+    linkshared = True,
+    linkstatic = True,
+)
+
+py_binary(
+    name = "generate_waves",
+    srcs = ["examples/demo.py", "examples/waves.py"],
+    main = "examples/waves.py",
+    data = [":examples/waves.so"],
+    deps = ["@tape//py:tape"],
 )

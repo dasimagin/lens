@@ -23,3 +23,21 @@ The generated site is in `bazel-bin/docs/site/`.
 ```sh
 bazel run //docs:serve
 ```
+
+## Wave recording
+
+Generate a 10-minute stress test with one million colored points per
+frame at 10 Hz. Allow 97 GB of free space. The output must not exist.
+
+```sh
+bazel run //:generate_waves -- "$PWD/waves-10fps.tape"
+```
+
+For a five-second preview (816 MB), use a different output directory.
+
+```sh
+bazel run //:generate_waves -- "$PWD/waves-preview.tape" --seconds 5
+```
+
+In Lens, choose Open tape and select meta, index and data together.
+Choose the 3D layout and enable /waves in its settings.

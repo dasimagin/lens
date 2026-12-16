@@ -65,3 +65,4 @@ register_toolchains("@llvm_toolchain//:all")
 
 bazel_dep(name = "toolchains_llvm", version = "1.14.0")
 bazel_dep(name = "rules_python", version = "2.5.2")
+bazel_dep(name = "rules_cc", version = "0.2.29")

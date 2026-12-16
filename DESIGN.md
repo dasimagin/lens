@@ -97,3 +97,11 @@ sits above a single vertical hairline spanning the ruler and all open
 rows. Keep the drawer aligned when scrolling, resizing and zooming.
 Keep the jump step inside the time menu. Use anchored menus above the
 player for speed, clock and step, with no native select overlays.
+
+## Wave recording
+
+Generate a local, uncompressed /waves stream of lens.Points3D batches.
+Use a 1000 by 1000 sample grid with intersecting traveling waves and
+height-based colors. Write one complete frame per chunk at 10 Hz, from
+zero to 600 seconds inclusive. Reuse the frame buffer and stream directly
+to Tape. Keep the recording out of Git and the normal web build.
