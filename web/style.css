@@ -228,40 +228,6 @@ h4 {
 small {
   margin-left: auto;
 }
-.drawer {
-  position: relative;
-  flex: none;
-  background: var(--panel);
-  max-height: 65vh;
-}
-.handle {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -2px;
-  height: 5px;
-  cursor: ns-resize;
-  z-index: 1;
-}
-.handle:hover {
-  background: #7aa2f7;
-}
-.tracks {
-  height: 100%;
-  position: relative;
-  overflow: auto;
-  border-top: 1px solid var(--edge);
-}
-.tracks canvas {
-  cursor: crosshair;
-}
-.cursor {
-  position: absolute;
-  top: 0;
-  width: 1px;
-  pointer-events: none;
-  background: #ffd287;
-}
 canvas.axes {
   position: absolute;
   left: 8px;

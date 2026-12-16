@@ -227,3 +227,55 @@ test("source timeline uses source bounds and reuses the same marker bytes", asyn
     29900,
   );
 });
+
+import { at, fraction, pan, ticks, zoom } from "../web/player/ruler";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Player } from "../web/player/Player";
+
+test("zoom keeps a message beneath the pointer; pan and seek stay in bounds", () => {
+  const full = { start: 0, span: 30000 };
+  const range = zoom(full, 30000, 0.7, 0.2);
+  expect(range).toEqual({ start: 16800, span: 6000 });
+  expect(at(range, 0.7)).toBe(at(full, 0.7));
+  expect(fraction(range, 21000)).toBeCloseTo(0.7);
+  expect(pan(range, 30000, -10).start).toBe(0);
+  expect(pan(range, 30000, 10).start).toBe(24000);
+  expect(at(range, -0.2)).toBe(range.start);
+  expect(at(range, 1.1)).toBe(range.start + range.span);
+  expect(zoom(range, 30000, 0.5, 10)).toEqual(full);
+  expect(zoom(range, 30000, 0.5, 0).span).toBe(10);
+});
+
+test("ticks align with elapsed seconds and adapt to millisecond ranges", () => {
+  const full = ticks({ start: 0, span: 30000 }, 900);
+  expect(full.find((t) => t.label === "0:15").x).toBe(450);
+  expect(full.some((t) => t.label === "")).toBe(true);
+  const detail = ticks({ start: 59990, span: 20 }, 1000);
+  expect(detail.find((t) => t.label === "1:00.000").x).toBe(500);
+});
+
+test("speed and time have separate menus, with no step selector in the toolbar", () => {
+  const html = renderToStaticMarkup(
+    createElement(Player, {
+      tape: { clock: "publish", duration: 30000 },
+      time: 1500,
+      step: 500,
+      menuOpen: false,
+    }),
+  );
+  expect(html).not.toContain("<select");
+  expect(html).not.toContain("00:30.000");
+  expect(html.match(/popover="auto"/g)).toHaveLength(2);
+  const triggers = [...html.matchAll(/popovertarget="([^"]+)"/gi)].map(
+    (m) => m[1],
+  );
+  expect(new Set(triggers).size).toBe(2);
+  for (const id of triggers) expect(html).toContain('id="' + id + '"');
+  expect(html.indexOf("Playback speed")).toBeLessThan(
+    html.indexOf("00:01.500"),
+  );
+  expect(html.indexOf("Jump step")).toBeGreaterThan(
+    html.indexOf("Source time"),
+  );
+});

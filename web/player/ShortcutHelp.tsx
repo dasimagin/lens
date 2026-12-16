@@ -50,6 +50,16 @@ export function Shortcuts({
           <kbd>&larr;</kbd>
           <kbd>&rarr;</kbd>
         </div>
+        <div>
+          Zoom timeline <kbd>Scroll</kbd>
+        </div>
+        <div>
+          Pan timeline <kbd>Shift</kbd>
+          <kbd>Drag</kbd>
+        </div>
+        <div>
+          Reset zoom <kbd>Double-click</kbd>
+        </div>
       </div>
     </dialog>
   );

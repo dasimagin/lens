@@ -1,4 +1,5 @@
-import { shortcut, steps, stepLabel } from "./shortcuts";
+import { PlayerMenus } from "./PlayerMenus";
+import { shortcut } from "./shortcuts";
 import "./Player.css";
 import { Timeline } from "./Timeline";
 import { useState, useEffect, useEffectEvent, useRef } from "react";
@@ -109,8 +110,8 @@ export function Player({
     seek(t);
   }
   return (
-    <>
-      <footer className="player">
+    <footer className="player">
+      <div className="controls">
         <div className="transport">
           <button disabled={!end} title="Start" onClick={() => jump(0)}>
             <SkipBack />
@@ -127,90 +128,38 @@ export function Player({
             <SkipForward />
           </button>
         </div>
-        <button
-          className="speed"
-          title="Speed"
-          onClick={() => rate(speed === 4 ? 0.25 : speed * 2)}
-        >
-          {speed}x
-        </button>
-        <label
-          className="clock-select"
-          title={tape?.clock === "source" ? "Source time" : "Publish time"}
-        >
-          <time className="elapsed">{clock(time)}</time>
-          <ChevronDown />
-          <select
-            aria-label="Time basis"
-            disabled={!tape}
-            value={tape?.clock ?? "publish"}
-            onChange={(e) => {
-              e.currentTarget.blur();
-              if (!tape) return;
-              const next = tape.select(
-                e.currentTarget.value === "source" ? "source" : "publish",
-              );
-              position(Math.min(time, next.duration));
-              changeClock(next);
-            }}
-          >
-            <option value="publish">Publish time</option>
-            <option value="source">Source time</option>
-          </select>
-        </label>
-        <select
-          aria-label="Jump step"
-          title="Jump step"
-          value={step}
-          onChange={(e) => {
-            setStep(Number(e.target.value));
-            e.currentTarget.blur();
+        <PlayerMenus
+          speed={speed}
+          rate={rate}
+          elapsed={clock(time)}
+          step={step}
+          setStep={setStep}
+          clock={tape?.clock ?? "publish"}
+          select={(clock) => {
+            if (!tape || tape.clock === clock) return;
+            const next = tape.select(clock);
+            position(Math.min(time, next.duration));
+            changeClock(next);
           }}
-        >
-          {steps.map((ms) => (
-            <option key={ms} value={ms}>
-              {stepLabel(ms)}
-            </option>
-          ))}
-        </select>
-        <div className="scrub">
-          <div className="rail">
-            <div
-              className="played"
-              style={{ width: end ? (time / end) * 100 + "%" : "0%" }}
-            />
-            {data && end > 0 && (
-              <div
-                className="cached"
-                style={{
-                  left: (data.start / end) * 100 + "%",
-                  width: ((data.end - data.start) / end) * 100 + "%",
-                }}
-              />
-            )}
-          </div>
-          <input
-            type="range"
-            aria-label="Playback position"
-            disabled={!end}
-            value={time}
-            min={0}
-            max={end || 1}
-            step="any"
-            onChange={(e) => jump(+e.target.value)}
-          />
-        </div>
-        <button
-          aria-expanded={open}
-          title="Topic timeline"
-          onClick={() => toggle(!open)}
-        >
-          {open ? <ChevronDown /> : <ChevronUp />}
-        </button>
-      </footer>
-      {open && data && tape && time >= data.start && time <= data.end && (
-        <Timeline tape={tape} data={data} time={time} jump={jump} />
-      )}
-    </>
+        />
+      </div>
+      <Timeline
+        key={tape?.clock}
+        tape={tape}
+        data={data}
+        time={time}
+        jump={jump}
+        open={open}
+      />
+      <button
+        className="drawer-toggle"
+        disabled={!tape}
+        aria-expanded={open}
+        title="Topic timeline"
+        onClick={() => toggle(!open)}
+      >
+        {open ? <ChevronDown /> : <ChevronUp />}
+      </button>
+    </footer>
   );
 }

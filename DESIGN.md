@@ -92,3 +92,8 @@ The main timeline labels elapsed time at adaptive intervals. Click or
 drag to seek. Zoom around the pointer with the wheel. Shift-drag pans
 the visible interval. Double-click restores the full range. The local
 topic drawer continues to show only cached timestamps.
+Use one time transform for ticks and cached topic messages. A red flag
+sits above a single vertical hairline spanning the ruler and all open
+rows. Keep the drawer aligned when scrolling, resizing and zooming.
+Keep the jump step inside the time menu. Use anchored menus above the
+player for speed, clock and step, with no native select overlays.

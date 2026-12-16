@@ -1,132 +1,171 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type CSSProperties,
+} from "react";
 import type { Recording, WindowData } from "../tape/recording";
+import { at, clamp, fraction, pan, zoom, type Range } from "./ruler";
+import { RulerCanvas, TopicRows } from "./TimelineCanvas";
+import "./Timeline.css";
 
-const gutter = 144;
-const row = 22;
-
-export function Timeline({
-  tape,
-  data,
-  time,
-  jump,
-}: {
-  tape: Recording;
-  data: WindowData;
+type Props = {
+  tape?: Recording;
+  data?: WindowData;
   time: number;
   jump: (t: number) => void;
-}) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const [zoom, setZoom] = useState(1);
-  const [height, resize] = useState(170);
-  const span = (data.end - data.start) / zoom;
-  const start = Math.min(
-    data.end - span,
-    Math.max(data.start, time - span / 2),
-  );
-  const end = start + span;
-  const fullHeight = (tape.tracks.length + 1) * row;
-  useEffect(() => {
-    const canvas = ref.current!;
-    function draw() {
-      const ratio = window.devicePixelRatio;
-      const width = canvas.clientWidth;
-      canvas.width = width * ratio;
-      canvas.height = fullHeight * ratio;
-      const ctx = canvas.getContext("2d")!;
-      ctx.scale(ratio, ratio);
-      ctx.font = "11px ui-monospace, monospace";
-      const available = width - gutter - 10;
-      const x = (ms: number) =>
-        gutter + Math.round(((ms - start) * available) / (span || 1));
-      ctx.fillStyle = "#818894";
-      ctx.fillText(
-        tape.clock === "source" ? "Source time" : "Publish time",
-        12,
-        15,
-      );
-      const steps = Math.max(1, Math.floor(available / 90));
-      for (let i = 0; i < steps; i++) {
-        const t = start + (span * i) / steps;
-        ctx.fillStyle = "#292d34";
-        ctx.fillRect(x(t), row, 1, fullHeight);
-        ctx.fillStyle = "#939aa7";
-        ctx.fillText((t / 1000).toFixed(3) + " s", x(t), 15);
-      }
-      tape.tracks.forEach((track, i) => {
-        const y = (i + 1) * row;
-        ctx.fillStyle = "#272a30";
-        ctx.fillRect(0, y, width, 1);
-        ctx.fillStyle = "#c5c9d1";
-        ctx.fillText(track.name, 12, y + 15, gutter - 20);
-        ctx.fillStyle = "#85b6d5";
-        let last = -1;
-        for (const sample of data.rows.get(track.id) ?? []) {
-          if (sample.time < start) continue;
-          if (sample.time > end) break;
-          const pixel = x(sample.time);
-          if (pixel !== last) ctx.fillRect(pixel, y + 5, 1.5, 12);
-          last = pixel;
-        }
-      });
-    }
-    const observer = new ResizeObserver(draw);
-    observer.observe(canvas);
+  open: boolean;
+};
+
+export function Timeline({ tape, data, time, jump, open }: Props) {
+  const end = tape?.duration ?? 0;
+  const [range, setRange] = useState<Range>({ start: 0, span: end });
+  const [height, resize] = useState(166);
+  const ruler = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; range: Range; pan: boolean } | null>(null);
+  const [width, setWidth] = useState(0);
+  const position = fraction(range, time);
+  const expanded = open && !!tape;
+
+  useLayoutEffect(() => {
+    const node = ruler.current!;
+    const observer = new ResizeObserver(() => setWidth(node.clientWidth));
+    observer.observe(node);
     return () => observer.disconnect();
-  }, [tape, data, start, end, span, fullHeight]);
+  }, []);
+
+  useEffect(() => {
+    const node = ruler.current!;
+    function wheel(e: WheelEvent) {
+      if (!end) return;
+      e.preventDefault();
+      const box = node.getBoundingClientRect();
+      const anchor = clamp((e.clientX - box.left) / box.width, 1);
+      const scale = e.deltaMode === 1 ? 16 : 1;
+      setRange((old) =>
+        Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey
+          ? pan(old, end, ((e.deltaX || e.deltaY) * scale) / box.width)
+          : zoom(
+              old,
+              end,
+              anchor,
+              Math.exp(Math.max(-2, Math.min(2, e.deltaY * scale * 0.003))),
+            ),
+      );
+    }
+    node.addEventListener("wheel", wheel, { passive: false });
+    return () => node.removeEventListener("wheel", wheel);
+  }, [end]);
+
+  useLayoutEffect(() => {
+    if (drag.current) return;
+    setRange((old) =>
+      time < old.start || time > old.start + old.span
+        ? { ...old, start: clamp(time - old.span / 2, end - old.span) }
+        : old,
+    );
+  }, [time, end]);
+
+  function move(e: PointerEvent<HTMLElement>) {
+    const start = drag.current;
+    if (!start) return;
+    const box = ruler.current!.getBoundingClientRect();
+    if (start.pan)
+      setRange(pan(start.range, end, (start.x - e.clientX) / box.width));
+    else jump(at(start.range, (e.clientX - box.left) / box.width));
+  }
+  function begin(e: PointerEvent<HTMLElement>) {
+    if (!end || e.button !== 0) return;
+    const box = ruler.current!.getBoundingClientRect();
+    if (e.clientX < box.left - 6 || e.clientX > box.right + 6) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { range, x: e.clientX, pan: e.shiftKey };
+    move(e);
+  }
+  const gestures = {
+    onPointerDown: begin,
+    onPointerMove: move,
+    onLostPointerCapture: () => {
+      drag.current = null;
+    },
+    onDoubleClick: () => setRange({ start: 0, span: end }),
+  };
+  const cachedStart = data ? clamp(fraction(range, data.start), 1) : 0;
+  const cachedEnd = data ? clamp(fraction(range, data.end), 1) : 0;
   return (
-    <div className="drawer" style={{ height }}>
+    <>
       <div
-        className="handle"
-        onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId))
-            resize(
-              Math.min(
-                innerHeight * 0.65,
-                Math.max(60, innerHeight - e.clientY),
-              ),
-            );
+        className="ruler"
+        ref={ruler}
+        {...gestures}
+        role="slider"
+        tabIndex={0}
+        aria-label="Playback position"
+        aria-valuemin={0}
+        aria-valuemax={end}
+        aria-valuenow={time}
+        onKeyDown={(e) => {
+          if (e.key === "Home") jump(0);
+          if (e.key === "End") jump(end);
         }}
-      />
-      <div className="tracks">
-        <canvas
-          ref={ref}
-          style={{ height: fullHeight }}
-          onWheel={(e) => {
-            if (e.ctrlKey || (Math.abs(e.deltaY) > 0 && fullHeight <= height))
-              setZoom((z) =>
-                Math.min(64, Math.max(1, z * Math.exp(-e.deltaY * 0.005))),
-              );
-          }}
-          onClick={(e) => {
-            const x = e.nativeEvent.offsetX - gutter;
-            if (x >= 0)
-              jump(
-                start +
-                  span *
-                    Math.min(
-                      1,
-                      x /
-                        Math.max(1, e.currentTarget.clientWidth - gutter - 10),
-                    ),
-              );
-          }}
-        />
-        <div
-          className="cursor"
-          style={{
-            height: fullHeight,
-            left:
-              "calc(" +
-              gutter +
-              "px + (100% - " +
-              (gutter + 10) +
-              "px) * " +
-              (time - start) / (span || 1) +
-              ")",
-          }}
-        />
+        title="Click or drag to seek. Scroll to zoom. Shift-drag to pan. Double-click to reset."
+      >
+        <RulerCanvas range={range} width={width} />
+        <div className="rail">
+          <div
+            className="played"
+            style={{ width: clamp(position, 1) * 100 + "%" }}
+          />
+          <div
+            className="cached"
+            style={{
+              left: cachedStart * 100 + "%",
+              width: (cachedEnd - cachedStart) * 100 + "%",
+            }}
+          />
+        </div>
       </div>
-    </div>
+      {expanded && (
+        <>
+          <div
+            className="drawer"
+            style={
+              {
+                height,
+                "--rows-height": "min(" + height + "px,65vh)",
+              } as CSSProperties
+            }
+            {...gestures}
+          >
+            <TopicRows tape={tape} data={data} range={range} width={width} />
+          </div>
+          <div
+            className="handle"
+            onPointerDown={(e) =>
+              e.currentTarget.setPointerCapture(e.pointerId)
+            }
+            onPointerMove={(e) => {
+              if (e.currentTarget.hasPointerCapture(e.pointerId))
+                resize(
+                  Math.min(
+                    innerHeight * 0.65,
+                    Math.max(54, innerHeight - e.clientY - 40),
+                  ),
+                );
+            }}
+          />
+        </>
+      )}
+      {end > 0 && position >= 0 && position <= 1 && (
+        <div
+          className="playhead-layer"
+          style={{ gridRow: expanded ? "1 / 3" : "1" }}
+        >
+          <div className="playhead" style={{ left: position * 100 + "%" }} />
+        </div>
+      )}
+    </>
   );
 }
