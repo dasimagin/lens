@@ -67,7 +67,8 @@ Open Help from the Lens menu in a centered dialog. Dismiss it with Escape,
 the close button or a click on the backdrop. Space toggles
 playback. Up and Down double and halve speed within 0.25x to 4x. Left and
 Right seek by the step selected after the clock, multiplied by five with
-Shift. Preserve play state during keyboard seeks. Skip shortcuts while
+Shift. All seeks preserve playback state and speed. Stop at the end of the
+recording. Skip shortcuts while
 editing or navigating menus.
 
 ## Quiet headers

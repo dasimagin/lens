@@ -46,16 +46,16 @@ export function Player({
   const [speed, setSpeed] = useState(1);
   const end = tape?.duration ?? 0;
   const anchor = useRef({ time: 0, now: 0 });
-  function position(value: number) {
+  function jump(value: number) {
     anchor.current = { time: value, now: performance.now() };
     seek(value);
   }
   function togglePlayback() {
-    if (!running) position(time === end ? 0 : time);
+    if (!running) jump(time === end ? 0 : time);
     play(!running);
   }
   function rate(value: number) {
-    if (running) position(time);
+    if (running) jump(time);
     setSpeed(value);
   }
   useEffect(() => {
@@ -98,17 +98,13 @@ export function Player({
     if (action.play) {
       if (!e.repeat) togglePlayback();
     } else if (action.speed !== undefined) rate(action.speed);
-    else if (action.time !== undefined) position(action.time);
+    else if (action.time !== undefined) jump(action.time);
   });
   useEffect(() => {
     const listen = (event: KeyboardEvent) => onKey(event);
     window.addEventListener("keydown", listen);
     return () => window.removeEventListener("keydown", listen);
   }, []);
-  function jump(t: number) {
-    play(false);
-    seek(t);
-  }
   return (
     <footer className="player">
       <div className="controls">
@@ -138,7 +134,7 @@ export function Player({
           select={(clock) => {
             if (!tape || tape.clock === clock) return;
             const next = tape.select(clock);
-            position(Math.min(time, next.duration));
+            jump(Math.min(time, next.duration));
             changeClock(next);
           }}
         />
