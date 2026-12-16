@@ -39,7 +39,11 @@ export function Timeline({
       const x = (ms: number) =>
         gutter + Math.round(((ms - start) * available) / (span || 1));
       ctx.fillStyle = "#818894";
-      ctx.fillText("Publish time", 12, 15);
+      ctx.fillText(
+        tape.clock === "source" ? "Source time" : "Publish time",
+        12,
+        15,
+      );
       const steps = Math.max(1, Math.floor(available / 90));
       for (let i = 0; i < steps; i++) {
         const t = start + (span * i) / steps;

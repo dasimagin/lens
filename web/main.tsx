@@ -174,6 +174,10 @@ function App() {
         step={step}
         setStep={setStep}
         menuOpen={!!menu}
+        changeClock={(next) => {
+          setData(undefined);
+          setTape(next);
+        }}
         key={tape?.name}
         tape={tape}
         data={data}

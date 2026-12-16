@@ -29,10 +29,12 @@ export function Player({
   step,
   setStep,
   menuOpen,
+  changeClock,
 }: {
   step: number;
   setStep: (n: number) => void;
   menuOpen: boolean;
+  changeClock: (value: Recording) => void;
   tape?: Recording;
   time: number;
   seek: (t: number) => void;
@@ -132,7 +134,30 @@ export function Player({
         >
           {speed}x
         </button>
-        <time className="elapsed">{clock(time)}</time>
+        <label
+          className="clock-select"
+          title={tape?.clock === "source" ? "Source time" : "Publish time"}
+        >
+          <time className="elapsed">{clock(time)}</time>
+          <ChevronDown />
+          <select
+            aria-label="Time basis"
+            disabled={!tape}
+            value={tape?.clock ?? "publish"}
+            onChange={(e) => {
+              e.currentTarget.blur();
+              if (!tape) return;
+              const next = tape.select(
+                e.currentTarget.value === "source" ? "source" : "publish",
+              );
+              position(Math.min(time, next.duration));
+              changeClock(next);
+            }}
+          >
+            <option value="publish">Publish time</option>
+            <option value="source">Source time</option>
+          </select>
+        </label>
         <select
           aria-label="Jump step"
           title="Jump step"
@@ -175,7 +200,6 @@ export function Player({
             onChange={(e) => jump(+e.target.value)}
           />
         </div>
-        <time>{clock(end)}</time>
         <button
           aria-expanded={open}
           title="Topic timeline"

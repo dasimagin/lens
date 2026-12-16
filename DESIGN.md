@@ -86,3 +86,9 @@ Fade progress toward the start, soften the playhead and mark cache
 coverage separately. The clock menu selects publish (default) or source
 timestamps for index ranges, messages, duration and timeline. Keep elapsed
 time when switching, clamped to the selected duration.
+Show only elapsed time in the player. Keep total duration in Info.
+
+The main timeline labels elapsed time at adaptive intervals. Click or
+drag to seek. Zoom around the pointer with the wheel. Shift-drag pans
+the visible interval. Double-click restores the full range. The local
+topic drawer continues to show only cached timestamps.

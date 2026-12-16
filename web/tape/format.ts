@@ -6,7 +6,12 @@ export type Chunk = {
   start: number;
   end: number;
 };
-export type Track = Topic & { chunks: Chunk[] };
+export type Clock = "publish" | "source";
+export type Track = Topic & { chunks: Record<Clock, Chunk[]> };
+type Clocks = Record<
+  Clock,
+  { duration: number; milliseconds: (ts: bigint) => number }
+>;
 export type Sample = { time: number; bytes: Uint8Array<ArrayBuffer> };
 
 export function check(
@@ -47,7 +52,13 @@ function metadata(buffer: ArrayBuffer) {
       );
       const type = types.get(view.getUint32(p + 4, true));
       check(type !== undefined && !topics.has(id));
-      topics.set(id, { id, name, type, count: 0, chunks: [] });
+      topics.set(id, {
+        id,
+        name,
+        type,
+        count: 0,
+        chunks: { publish: [], source: [] },
+      });
     }
   }
   return topics;
@@ -80,10 +91,22 @@ export function directory(
   );
   const topics = metadata(meta);
   const view = new DataView(index);
-  let origin: bigint | undefined;
-  let last = 0n;
+  const bounds = {
+    publish: { first: 0xffffffffffffffffn, last: 0n },
+    source: { first: 0xffffffffffffffffn, last: 0n },
+  };
+  function range(clock: Clock, position: number) {
+    const start = view.getBigUint64(position, true),
+      end = view.getBigUint64(position + 8, true);
+    check(start <= end);
+    if (start < bounds[clock].first) bounds[clock].first = start;
+    if (end > bounds[clock].last) bounds[clock].last = end;
+    return { start, end };
+  }
   let previous = 16;
-  const entries = [];
+  const entries: (Pick<Chunk, "offset" | "length" | "count"> & {
+    track: Track;
+  } & Record<Clock, ReturnType<typeof range>>)[] = [];
   for (let i = 16; i + 64 <= index.byteLength; i += 64) {
     const bytes = new Uint8Array(index, i, 60);
     check(
@@ -98,41 +121,49 @@ export function directory(
     const offset = size(view, i + 4),
       length = size(view, i + 12),
       count = size(view, i + 52);
-    const start = view.getBigUint64(i + 20, true),
-      end = view.getBigUint64(i + 28, true);
+    const publish = range("publish", i + 20);
+    const source = range("source", i + 36);
     check(
       track &&
-        start <= end &&
         offset >= previous &&
         length >= 32 + 24 * count &&
         offset + length <= dataSize &&
         count > 0,
     );
     previous = offset + length;
-    if (origin === undefined || start < origin) origin = start;
-    if (end > last) last = end;
     track.count += count;
-    entries.push({ track, offset, length, count, start, end });
-  }
-  const base = origin ?? 0n;
-  const milliseconds = (ts: bigint) => Number(ts - base) / 1e6;
-  for (const { track, start, end, ...entry } of entries) {
-    track.chunks.push({
-      ...entry,
-      start: milliseconds(start),
-      end: milliseconds(end),
-    });
+    entries.push({ track, offset, length, count, publish, source });
   }
   const tracks = [...topics.values()];
-  for (const t of tracks) t.chunks.sort((a, b) => a.start - b.start);
-  return { tracks, duration: milliseconds(last), milliseconds };
+  function timeline(clock: Clock) {
+    const origin = entries.length ? bounds[clock].first : 0n;
+    const milliseconds = (ts: bigint) => Number(ts - origin) / 1e6;
+    for (const entry of entries) {
+      const { track, offset, length, count } = entry;
+      const { start, end } = entry[clock];
+      track.chunks[clock].push({
+        offset,
+        length,
+        count,
+        start: milliseconds(start),
+        end: milliseconds(end),
+      });
+    }
+    for (const track of tracks)
+      track.chunks[clock].sort((a, b) => a.start - b.start);
+    return { milliseconds, duration: milliseconds(bounds[clock].last) };
+  }
+  return {
+    tracks,
+    clocks: { publish: timeline("publish"), source: timeline("source") },
+  };
 }
 
 export function decode(
   buffer: ArrayBuffer,
   id: number,
   chunk: Chunk,
-  ms: (ts: bigint) => number,
+  clocks: Clocks,
 ) {
   const view = new DataView(buffer);
   const length = buffer.byteLength;
@@ -142,13 +173,16 @@ export function decode(
       size(view, 16) === length - 32 &&
       size(view, 24) === length - 32,
   );
-  const samples: Sample[] = [];
+  const samples: Record<Clock, Sample[]> = { publish: [], source: [] };
   let p = 32;
   for (let j = 0; j < chunk.count; j++) {
-    const time = ms(view.getBigUint64(p, true));
+    const publish = clocks.publish.milliseconds(view.getBigUint64(p, true));
+    const source = clocks.source.milliseconds(view.getBigUint64(p + 8, true));
     const n = size(view, p + 16);
     p += 24;
-    samples.push({ time, bytes: new Uint8Array(buffer, p, n) });
+    const bytes = new Uint8Array(buffer, p, n);
+    samples.publish.push({ time: publish, bytes });
+    samples.source.push({ time: source, bytes });
     p += n;
   }
   check(p === length);

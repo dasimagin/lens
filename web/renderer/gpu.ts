@@ -23,7 +23,10 @@ async function create() {
 
 class Renderer {
   private pipelines = new Map<string, GPURenderPipeline>();
-  private buffers = new WeakMap<Sample, ReturnType<Renderer["upload"]>>();
+  private buffers = new WeakMap<
+    Sample["bytes"],
+    ReturnType<Renderer["upload"]>
+  >();
   constructor(
     readonly device: GPUDevice,
     readonly format: GPUTextureFormat,
@@ -125,10 +128,10 @@ class Renderer {
     return { positions: buffer(positions), colors: buffer(colors), count };
   }
   geometry(sample: Sample, dim: 2 | 3) {
-    let value = this.buffers.get(sample);
+    let value = this.buffers.get(sample.bytes);
     if (!value) {
       value = this.upload(sample, dim);
-      this.buffers.set(sample, value);
+      this.buffers.set(sample.bytes, value);
     }
     return value;
   }

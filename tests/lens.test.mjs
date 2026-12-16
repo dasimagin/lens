@@ -207,3 +207,23 @@ test("restore last layout including explicit demo switches", () => {
   expect(remaining.items[remaining.active].name).toBe("2D");
   expect(remaining.items.length).toBe(4);
 });
+
+test("source timeline uses source bounds and reuses the same marker bytes", async () => {
+  const tape = await openRecording(
+    "demo",
+    file("meta"),
+    file("index"),
+    file("data"),
+  );
+  const source = tape.select("source");
+  expect(tape.duration).toBe(30000);
+  expect(source.duration).toBe(29900);
+  const id = tape.tracks.find((t) => t.name === "/rover/3d").id;
+  const published = (await tape.load(1500)).rows.get(id);
+  const captured = (await source.load(1500)).rows.get(id);
+  expect(latest(captured, 1000).bytes).toBe(latest(published, 1100).bytes);
+  expect(latest(captured, 1000).bytes).not.toBe(latest(published, 1000).bytes);
+  expect(latest((await source.load(29900)).rows.get(id), 29900).time).toBe(
+    29900,
+  );
+});

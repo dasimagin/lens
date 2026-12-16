@@ -54,7 +54,10 @@ def record(path):
             samples = [vertex.pack(*route(i * .01)[:dim]) for i in range(901)]
             writer.write(path_topic, batch(b"".join(samples), b"\xff\xd0\x64\xff" * len(samples)), 0)
             for i, sample in enumerate(samples):
-                writer.write(rover, batch(sample, b"\xff\x61\x46\xff"), i * 1_000_000_000 // 30)
+                # Simulate a 100 ms delivery delay after the initial pose.
+                publish = i * 1_000_000_000 // 30
+                source = max(0, publish - 100_000_000)
+                writer.write(rover, batch(sample, b"\xff\x61\x46\xff"), publish, source)
 
 
 if __name__ == "__main__":
