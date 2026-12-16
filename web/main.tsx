@@ -5,12 +5,12 @@ import { Plus, Box, Info, Square, FolderOpen } from "lucide-react";
 import { demo, local, type Recording, type WindowData } from "./tape/recording";
 import { dimension } from "./tape/markers";
 import { Workspace } from "./workspace/Workspace";
-import { panel, split, type Tree, type Kind } from "./workspace/layout";
+import { panel, split, layout, dock, type Kind } from "./workspace/layout";
 import { Player } from "./player/Player";
 import "./style.css";
 
 function App() {
-  const [tree, update] = useState<Tree | null>(null);
+  const [current, update] = useState(() => layout("Default"));
   const [menu, show] = useState("");
   const [tape, setTape] = useState<Recording>();
   const [time, seek] = useState(0);
@@ -31,11 +31,14 @@ function App() {
             .filter((t) => dimension(t.type) === dim)
             .map((t) => t.name);
         update(
-          split(
-            panel("Info"),
-            split(panel("3D", ids(3)), panel("2D", ids(2)), "row", 0.69),
-            "row",
-            0.18,
+          layout(
+            "Demo",
+            split(
+              panel("Info"),
+              split(panel("3D", ids(3)), panel("2D", ids(2)), "row", 0.69),
+              "row",
+              0.18,
+            ),
           ),
         );
       }
@@ -62,7 +65,7 @@ function App() {
   }, [tape, center]);
   function add(kind: Kind) {
     const next = panel(kind);
-    update(tree ? split(tree, next) : next);
+    update(dock(current, next));
     show("");
   }
   return (
@@ -116,15 +119,26 @@ function App() {
                   <Square />
                   2D
                 </button>
+                {current.closed.map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => {
+                      update(dock(current, p));
+                      show("");
+                    }}
+                  >
+                    Reopen {p.name}
+                  </button>
+                ))}
               </>
             )}
           </div>
         )}
       </nav>
       <article>
-        {tree && (
+        {
           <Workspace
-            root={tree}
+            layout={current}
             update={update}
             tape={tape}
             time={time}
@@ -132,7 +146,7 @@ function App() {
               data && time >= data.start && time <= data.end ? data : undefined
             }
           />
-        )}
+        }
         {error && (
           <button className="error" onClick={() => fail("")}>
             {error}

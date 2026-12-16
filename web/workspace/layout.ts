@@ -24,17 +24,6 @@ export function panel(kind: Kind, topics: string[] | null = []): Panel {
     axes: false,
   };
 }
-export function toggleTopic(
-  panel: Panel,
-  name: string,
-  available: string[],
-): Panel {
-  const selected = panel.topics ?? available;
-  const topics = selected.includes(name)
-    ? selected.filter((t) => t !== name)
-    : [...selected, name];
-  return { ...panel, topics };
-}
 export function split(
   a: Tree,
   b: Tree,
@@ -73,4 +62,84 @@ export function move(
       horizontal ? "row" : "column",
     ),
   )!;
+}
+
+export type Bounds = { x: number; y: number; width: number; height: number };
+export type Floating = { panel: Panel; bounds: Bounds };
+export type Layout = {
+  name: string;
+  root: Tree | null;
+  floating: Floating[];
+  closed: Panel[];
+};
+export type Action = "duplicate" | "float" | "dock" | "close" | "delete";
+
+export function layout(name: string, root: Tree | null = null): Layout {
+  return { name, root, floating: [], closed: [] };
+}
+
+export function dock(value: Layout, p: Panel): Layout {
+  return {
+    ...value,
+    root: value.root ? split(value.root, p) : p,
+    closed: value.closed.filter((c) => c.id !== p.id),
+  };
+}
+
+export function changePanel(value: Layout, p: Panel): Layout {
+  const root = value.root && replace(value.root, p.id, () => p);
+  const floating = value.floating.map((f) =>
+    f.panel.id === p.id ? { ...f, panel: p } : f,
+  );
+  return { ...value, root, floating };
+}
+
+export function panelAction(value: Layout, p: Panel, action: Action): Layout {
+  const { root, floating } = value;
+  const current = floating.find((f) => f.panel.id === p.id);
+  if (action === "duplicate") {
+    const copy = {
+      ...p,
+      id: ++next,
+      name: p.name + " copy",
+      camera: Object.assign(new Camera(p.camera.dim), p.camera),
+      topics: p.topics?.slice() ?? null,
+    };
+    if (!current)
+      return {
+        ...value,
+        root: root && replace(root, p.id, () => split(p, copy)),
+      };
+    const { x, y, width, height } = current.bounds;
+    const bounds = {
+      width,
+      height,
+      x: Math.min(x + 0.03, 1 - width),
+      y: Math.min(y + 0.04, 1 - height),
+    };
+    return { ...value, floating: [...floating, { panel: copy, bounds }] };
+  }
+  const rest = {
+    ...value,
+    root: root && replace(root, p.id, () => null),
+    floating: floating.filter((f) => f.panel.id !== p.id),
+  };
+  switch (action) {
+    case "float": {
+      const offset = 0.035 * (floating.length % 6);
+      const bounds = {
+        x: 0.16 + offset,
+        y: 0.12 + offset,
+        width: 0.5,
+        height: 0.55,
+      };
+      return { ...rest, floating: [...rest.floating, { panel: p, bounds }] };
+    }
+    case "dock":
+      return dock(rest, p);
+    case "close":
+      return { ...rest, closed: [...value.closed, p] };
+    case "delete":
+      return rest;
+  }
 }

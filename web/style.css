@@ -313,3 +313,33 @@ canvas.axes {
   height: 88px;
   pointer-events: none;
 }
+.floating {
+  position: absolute;
+  z-index: 2;
+  background: var(--graphite);
+  border: 1px solid #434852;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 6px 28px #0007;
+}
+.floating header {
+  cursor: move;
+  touch-action: none;
+}
+.resize-corner {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(
+    135deg,
+    transparent 59%,
+    #ffffff55 60% 65%,
+    transparent 66% 76%,
+    #ffffff55 77% 82%,
+    transparent 83%
+  );
+}

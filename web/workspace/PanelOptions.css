@@ -32,8 +32,8 @@
   margin: 8px;
   color: #979da8;
 }
-.panel-options label,
-.panel-options button {
+.panel-options > label,
+.panel-options > button {
   display: flex;
   align-items: center;
   justify-content: start;
@@ -45,7 +45,7 @@
   cursor: pointer;
   border-radius: 4px;
 }
-.panel-options label:hover {
+.panel-options > label:hover {
   background: var(--edge);
 }
 .panel-options input {
@@ -80,4 +80,8 @@ input.panel-name {
   border: 1px solid #7191be;
   border-radius: 3px;
   outline: none;
+}
+
+.panel-options .topic-row label {
+  cursor: pointer;
 }

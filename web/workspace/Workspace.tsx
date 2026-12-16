@@ -1,14 +1,24 @@
 import { PanelOptions } from "./PanelOptions";
-import { GripVertical } from "lucide-react";
+import { FloatingPanel } from "./FloatingPanel";
+import { TopicTree } from "./TopicTree";
+import { toggleBranch } from "./topics";
 import { useRef, type DragEvent } from "react";
 import { type Recording, type WindowData, latest } from "../tape/recording";
 import { dimension } from "../tape/markers";
 import { View } from "../renderer/View";
-import { move, replace, toggleTopic, type Panel, type Tree } from "./layout";
+import {
+  move,
+  replace,
+  panelAction,
+  changePanel,
+  type Layout,
+  type Panel,
+  type Tree,
+} from "./layout";
 
 type Props = {
-  root: Tree;
-  update: (tree: Tree | null) => void;
+  layout: Layout;
+  update: (layout: Layout) => void;
   tape?: Recording;
   data?: WindowData;
   time: number;
@@ -16,48 +26,51 @@ type Props = {
 };
 
 export function Workspace({
-  root,
+  layout,
   update,
   tape,
   data,
   time,
   saveCamera,
 }: Props) {
+  const { root, floating } = layout;
   const dragged = useRef<Panel | null>(null);
   function drop(e: DragEvent, p: Panel) {
     e.preventDefault();
-    if (dragged.current) {
+    if (dragged.current && root && !floating.some((f) => f.panel.id === p.id)) {
       const box = e.currentTarget.getBoundingClientRect();
-      update(
-        move(
+      update({
+        ...layout,
+        root: move(
           root,
           dragged.current,
           p,
           (e.clientX - box.left) / box.width,
           (e.clientY - box.top) / box.height,
         ),
-      );
+      });
       dragged.current = null;
       return;
     }
     if (!tape) return;
-    const topic = tape.tracks.find(
-      (t) => String(t.id) === e.dataTransfer.getData("topic"),
-    );
-    if (!topic || dimension(topic.type) + "D" !== p.kind) return;
-    update(
-      replace(root, p.id, () =>
-        toggleTopic(
-          p,
-          topic.name,
-          tape.tracks
-            .filter((t) => dimension(t.type) + "D" === p.kind)
-            .map((t) => t.name),
-        ),
-      ),
-    );
+    const raw = e.dataTransfer.getData("application/x-lens-topics");
+    if (!raw) return;
+    let names: unknown;
+    try {
+      names = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (!Array.isArray(names)) return;
+    const requested = new Set(names);
+    const compatible = tape.tracks
+      .filter((t) => dimension(t.type) + "D" === p.kind)
+      .map((t) => t.name);
+    const matched = compatible.filter((name) => requested.has(name));
+    if (matched.length)
+      update(changePanel(layout, toggleBranch(p, matched, compatible)));
   }
-  function render(p: Tree): React.ReactNode {
+  function render(p: Tree, isFloating = false): React.ReactNode {
     if (!("kind" in p)) {
       const horizontal = p.axis === "row";
       return (
@@ -74,12 +87,13 @@ export function Workspace({
               const ratio = horizontal
                 ? (e.clientX - r.left) / r.width
                 : (e.clientY - r.top) / r.height;
-              update(
-                replace(root, p.id, () => ({
+              update({
+                ...layout,
+                root: replace(root!, p.id, () => ({
                   ...p,
                   ratio: Math.max(0.08, Math.min(0.92, ratio)),
                 })),
-              );
+              });
             }}
           />
           <div style={{ flex: 1 - p.ratio }}>{render(p.b)}</div>
@@ -102,7 +116,7 @@ export function Workspace({
         onDrop={(e) => drop(e, p)}
       >
         <header
-          draggable
+          draggable={!isFloating}
           onDragStart={(e) => {
             dragged.current = p;
             e.dataTransfer.setData("panel", String(p.id));
@@ -112,7 +126,9 @@ export function Workspace({
           <PanelOptions
             panel={p}
             topics={tape?.tracks ?? []}
-            change={(next) => update(replace(root, p.id, () => next))}
+            change={(next) => update(changePanel(layout, next))}
+            floating={isFloating}
+            act={(action) => update(panelAction(layout, p, action))}
           />
         </header>
         <div className="body">
@@ -133,21 +149,7 @@ export function Workspace({
                   </dd>
                 </dl>
                 <h4>Topics</h4>
-                {tape.tracks.map((t) => (
-                  <div
-                    className="topic"
-                    key={t.id}
-                    draggable
-                    title={t.type + " - Drag to toggle in a view"}
-                    onDragStart={(e) =>
-                      e.dataTransfer.setData("topic", String(t.id))
-                    }
-                  >
-                    <GripVertical />
-                    {t.name}
-                    <small>{t.count}</small>
-                  </div>
-                ))}
+                <TopicTree topics={tape.tracks} />
               </div>
             ) : (
               <div className="hint">Open a tape</div>
@@ -165,5 +167,32 @@ export function Workspace({
       </section>
     );
   }
-  return render(root);
+  return (
+    <>
+      {root && render(root)}
+      {floating.map((f) => (
+        <FloatingPanel
+          key={f.panel.id}
+          bounds={f.bounds}
+          raise={() => {
+            if (f !== floating.at(-1))
+              update({
+                ...layout,
+                floating: [...floating.filter((item) => item !== f), f],
+              });
+          }}
+          change={(bounds) =>
+            update({
+              ...layout,
+              floating: floating.map((item) =>
+                item === f ? { ...item, bounds } : item,
+              ),
+            })
+          }
+        >
+          {render(f.panel, true)}
+        </FloatingPanel>
+      ))}
+    </>
+  );
 }

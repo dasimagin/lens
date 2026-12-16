@@ -8,9 +8,12 @@ import {
   split,
   move,
   replace,
-  toggleTopic,
+  layout,
+  panelAction,
+  dock,
 } from "../web/workspace/layout";
 
+import { toggleBranch, topicTree } from "../web/workspace/topics";
 const file = (name) =>
   new Blob([
     readFileSync((process.env.LENS_PUBLIC || "public") + "/demo.tape/" + name),
@@ -58,9 +61,9 @@ test("move and collapse splits without losing panel state", () => {
 test("3D options stay with their panel when rearranged", () => {
   const first = panel("3D", ["/a"]);
   const second = panel("3D", ["/a"]);
-  const configured = toggleTopic(
+  const configured = toggleBranch(
     { ...first, grid: true, axes: true },
-    "/b",
+    ["/b"],
     [],
   );
   const tree = move(split(configured, second), configured, second, 0.95, 0.5);
@@ -70,7 +73,7 @@ test("3D options stay with their panel when rearranged", () => {
     grid: true,
     axes: true,
   });
-  expect(toggleTopic(tree.b, "/a", []).topics).toEqual(["/b"]);
+  expect(toggleBranch(tree.b, ["/a"], []).topics).toEqual(["/b"]);
 });
 
 test("orientation follows the scene without camera pan or zoom", () => {
@@ -91,4 +94,39 @@ test("orientation follows the scene without camera pan or zoom", () => {
       );
     }
   }
+});
+
+test("toggle a whole path including a parent topic, without matching similar prefixes", () => {
+  const names = ["/robot", "/robot/a", "/robot/b", "/robot2/a"];
+  const tree = topicTree(names.map((name) => ({ name })));
+  const branch = tree.children.get("/robot").topics.map((t) => t.name);
+  expect(branch).toEqual(names.slice(0, 3));
+  const full = toggleBranch(
+    panel("3D", ["/robot/a", "/robot2/a"]),
+    branch,
+    names,
+  );
+  expect(new Set(full.topics)).toEqual(new Set(names));
+  expect(toggleBranch(full, branch, names).topics).toEqual(["/robot2/a"]);
+  expect(toggleBranch(panel("3D", null), branch, names).topics).toEqual([
+    "/robot2/a",
+  ]);
+});
+
+test("float, copy, dock, hide and reopen without sharing the camera", () => {
+  const p = panel("3D", ["/path"]);
+  const floating = panelAction(layout("Example", p), p, "float");
+  expect(floating.root).toBeNull();
+  const pair = panelAction(floating, p, "duplicate");
+  const copy = pair.floating[1].panel;
+  copy.camera.zoom = 5;
+  expect(p.camera.zoom).toBe(1);
+  const docked = panelAction(pair, copy, "dock");
+  expect(docked.root).toBe(copy);
+  const hidden = panelAction(docked, p, "close");
+  expect(hidden.closed).toEqual([p]);
+  expect(hidden.floating).toHaveLength(0);
+  const restored = dock(hidden, p);
+  expect(restored.closed).toHaveLength(0);
+  expect(panelAction(restored, p, "delete").root).toBe(copy);
 });

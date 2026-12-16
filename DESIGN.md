@@ -53,3 +53,11 @@ grid, axes and camera (yaw, pitch, zoom, x, y). Presets can follow all
 compatible topics with null. An empty list selects none. Runtime ids, GPU
 resources and recording data never enter the file. Validate the complete
 tree before replacing anything. Save camera changes outside the draw loop.
+
+Separate panel actions (ellipsis) from display settings (gear). For 3D
+put XY grid and XYZ axes above the topic tree. 2D only needs topic settings.
+Group paths by slash, with collapsible branches in Info and tri-state
+selection per compatible subtree in views. Keep exact topic names intact.
+Allow duplicating a panel, floating it above the grid, moving and resizing
+it, and docking it again. Store floating bounds as workspace fractions.
+Close hides a panel for reopening from the add menu. Delete removes it.

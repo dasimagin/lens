@@ -1,0 +1,35 @@
+.topic-tree {
+  overflow: auto;
+}
+.topic-row {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  border-radius: 4px;
+}
+.topic-row:hover {
+  background: var(--edge);
+}
+.topic-row > button,
+.topic-row > i {
+  padding: 0;
+  flex: 0 0 18px;
+  min-width: 0;
+  height: 22px;
+  color: #a7afbb;
+}
+.topic-row label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  cursor: grab;
+  gap: 6px;
+}
+.topic-row span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.topic-row small {
+  padding-right: 3px;
+}
