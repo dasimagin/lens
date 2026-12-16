@@ -27,7 +27,9 @@ function App() {
       fail("");
       if (!selected) {
         const ids = (dim: number) =>
-          next.tracks.filter((t) => dimension(t.type) === dim).map((t) => t.id);
+          next.tracks
+            .filter((t) => dimension(t.type) === dim)
+            .map((t) => t.name);
         update(
           split(
             panel("Info"),

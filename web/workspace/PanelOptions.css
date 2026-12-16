@@ -66,3 +66,18 @@ header > button[popovertarget] svg {
   width: 17px;
   height: 17px;
 }
+.panel-name {
+  flex: 1;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+input.panel-name {
+  background: var(--graphite);
+  font: inherit;
+  color: inherit;
+  padding: 2px 4px;
+  border: 1px solid #7191be;
+  border-radius: 3px;
+  outline: none;
+}

@@ -29,11 +29,15 @@ export class Camera {
 
 export function controls(
   canvas: HTMLCanvasElement,
-  dim: 2 | 3,
-  draw: (camera: Camera) => void,
+  camera: Camera,
+  draw: () => void,
+  save?: () => void,
 ) {
-  let camera = new Camera(dim);
-  const update = () => draw(camera);
+  const { dim } = camera;
+  const update = () => {
+    draw();
+    save?.();
+  };
   canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
   canvas.onpointermove = (e) => {
     if (!canvas.hasPointerCapture(e.pointerId)) return;
@@ -61,12 +65,12 @@ export function controls(
     update();
   };
   canvas.ondblclick = () => {
-    camera = new Camera(dim);
+    Object.assign(camera, new Camera(dim));
     update();
   };
-  const observer = new ResizeObserver(update);
+  const observer = new ResizeObserver(draw);
   observer.observe(canvas);
-  update();
+  draw();
   return () => {
     observer.disconnect();
     canvas.onpointerdown =

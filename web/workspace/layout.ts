@@ -1,8 +1,11 @@
+import { Camera } from "../renderer/camera";
 export type Kind = "Info" | "3D" | "2D";
 export type Panel = {
   id: number;
   kind: Kind;
-  topics: number[];
+  name: string;
+  topics: string[] | null;
+  camera: Camera;
   grid: boolean;
   axes: boolean;
 };
@@ -10,13 +13,26 @@ export type Tree =
   | Panel
   | { id: number; axis: "row" | "column"; ratio: number; a: Tree; b: Tree };
 let next = 0;
-export function panel(kind: Kind, topics: number[] = []): Panel {
-  return { id: ++next, kind, topics, grid: false, axes: false };
+export function panel(kind: Kind, topics: string[] | null = []): Panel {
+  return {
+    id: ++next,
+    kind,
+    name: kind,
+    topics,
+    camera: new Camera(kind === "3D" ? 3 : 2),
+    grid: false,
+    axes: false,
+  };
 }
-export function toggleTopic(panel: Panel, id: number): Panel {
-  const topics = panel.topics.includes(id)
-    ? panel.topics.filter((t) => t !== id)
-    : [...panel.topics, id];
+export function toggleTopic(
+  panel: Panel,
+  name: string,
+  available: string[],
+): Panel {
+  const selected = panel.topics ?? available;
+  const topics = selected.includes(name)
+    ? selected.filter((t) => t !== name)
+    : [...selected, name];
   return { ...panel, topics };
 }
 export function split(

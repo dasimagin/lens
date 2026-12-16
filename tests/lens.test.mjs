@@ -47,7 +47,7 @@ test("reject a bad index checksum", async () => {
   ).rejects.toThrow(/checksum/);
 });
 test("move and collapse splits without losing panel state", () => {
-  const a = panel("3D", [1]),
+  const a = panel("3D", ["/a"]),
     b = panel("2D");
   const tree = move(split(a, b), a, b, 0.5, 0.9);
   expect(tree.axis).toBe("column");
@@ -56,13 +56,21 @@ test("move and collapse splits without losing panel state", () => {
 });
 
 test("3D options stay with their panel when rearranged", () => {
-  const first = panel("3D", [1]);
-  const second = panel("3D", [1]);
-  const configured = toggleTopic({ ...first, grid: true, axes: true }, 2);
+  const first = panel("3D", ["/a"]);
+  const second = panel("3D", ["/a"]);
+  const configured = toggleTopic(
+    { ...first, grid: true, axes: true },
+    "/b",
+    [],
+  );
   const tree = move(split(configured, second), configured, second, 0.95, 0.5);
-  expect(tree.a).toMatchObject({ topics: [1], grid: false, axes: false });
-  expect(tree.b).toMatchObject({ topics: [1, 2], grid: true, axes: true });
-  expect(toggleTopic(tree.b, 1).topics).toEqual([2]);
+  expect(tree.a).toMatchObject({ topics: ["/a"], grid: false, axes: false });
+  expect(tree.b).toMatchObject({
+    topics: ["/a", "/b"],
+    grid: true,
+    axes: true,
+  });
+  expect(toggleTopic(tree.b, "/a", []).topics).toEqual(["/b"]);
 });
 
 test("orientation follows the scene without camera pan or zoom", () => {

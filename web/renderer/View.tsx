@@ -4,7 +4,12 @@ import { drawAxes } from "./axes";
 import { renderer, viewport, type Layer } from "./gpu";
 
 type Scene = { layers: Layer[]; grid: boolean; axes: boolean };
-export function View({ dim, ...scene }: Scene & { dim: 2 | 3 }) {
+export function View({
+  camera,
+  saveCamera,
+  ...scene
+}: Scene & { camera: Camera; saveCamera?: () => void }) {
+  const { dim } = camera;
   const ref = useRef<HTMLCanvasElement>(null);
   const indicator = useRef<HTMLCanvasElement>(null);
   const redraw = useRef<() => void>(() => {});
@@ -18,7 +23,7 @@ export function View({ dim, ...scene }: Scene & { dim: 2 | 3 }) {
         if (closed) return;
         const canvas = ref.current!;
         const view = viewport(gpu, canvas);
-        let camera = new Camera(dim);
+
         function render() {
           try {
             const { layers, grid } = current.current;
@@ -32,10 +37,7 @@ export function View({ dim, ...scene }: Scene & { dim: 2 | 3 }) {
           render();
         }
         redraw.current = update;
-        const stop = controls(canvas, dim, (c) => {
-          camera = c;
-          update();
-        });
+        const stop = controls(canvas, camera, update, saveCamera);
         dispose = () => {
           stop();
           view.dispose();
@@ -46,7 +48,7 @@ export function View({ dim, ...scene }: Scene & { dim: 2 | 3 }) {
       closed = true;
       dispose();
     };
-  }, [dim]);
+  }, [camera, saveCamera]);
   useEffect(() => {
     const old = current.current;
     current.current = scene;
@@ -65,12 +67,7 @@ export function View({ dim, ...scene }: Scene & { dim: 2 | 3 }) {
         <canvas className="axes" ref={indicator} aria-label="XYZ orientation" />
       )}
       {(error || (!scene.layers.length && !scene.grid && !scene.axes)) && (
-        <div className="hint">
-          {error ||
-            (dim === 3
-              ? "Select topics in 3D options"
-              : "Drop topics from Info")}
-        </div>
+        <div className="hint">{error || "Select topics in panel options"}</div>
       )}
     </>
   );

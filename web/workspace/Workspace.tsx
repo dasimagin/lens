@@ -12,9 +12,17 @@ type Props = {
   tape?: Recording;
   data?: WindowData;
   time: number;
+  saveCamera?: () => void;
 };
 
-export function Workspace({ root, update, tape, data, time }: Props) {
+export function Workspace({
+  root,
+  update,
+  tape,
+  data,
+  time,
+  saveCamera,
+}: Props) {
   const dragged = useRef<Panel | null>(null);
   function drop(e: DragEvent, p: Panel) {
     e.preventDefault();
@@ -32,11 +40,22 @@ export function Workspace({ root, update, tape, data, time }: Props) {
       dragged.current = null;
       return;
     }
-    const topic = tape?.tracks.find(
+    if (!tape) return;
+    const topic = tape.tracks.find(
       (t) => String(t.id) === e.dataTransfer.getData("topic"),
     );
     if (!topic || dimension(topic.type) + "D" !== p.kind) return;
-    update(replace(root, p.id, () => toggleTopic(p, topic.id)));
+    update(
+      replace(root, p.id, () =>
+        toggleTopic(
+          p,
+          topic.name,
+          tape.tracks
+            .filter((t) => dimension(t.type) + "D" === p.kind)
+            .map((t) => t.name),
+        ),
+      ),
+    );
   }
   function render(p: Tree): React.ReactNode {
     if (!("kind" in p)) {
@@ -68,7 +87,10 @@ export function Workspace({ root, update, tape, data, time }: Props) {
       );
     }
     const layers = (tape?.tracks ?? []).flatMap((t) => {
-      if (!p.topics.includes(t.id) || dimension(t.type) + "D" !== p.kind)
+      if (
+        (p.topics && !p.topics.includes(t.name)) ||
+        dimension(t.type) + "D" !== p.kind
+      )
         return [];
       const sample = latest(data?.rows.get(t.id) ?? [], time);
       return sample ? [{ sample, line: t.type.includes("LineStrip") }] : [];
@@ -87,7 +109,6 @@ export function Workspace({ root, update, tape, data, time }: Props) {
           }}
           onDragEnd={() => (dragged.current = null)}
         >
-          {p.kind}
           <PanelOptions
             panel={p}
             topics={tape?.tracks ?? []}
@@ -133,7 +154,8 @@ export function Workspace({ root, update, tape, data, time }: Props) {
             )
           ) : (
             <View
-              dim={p.kind === "3D" ? 3 : 2}
+              camera={p.camera}
+              saveCamera={saveCamera}
               layers={layers}
               grid={p.grid}
               axes={p.axes}
