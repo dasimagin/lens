@@ -370,15 +370,34 @@ kbd {
   font: 500 11px system-ui;
 }
 .shortcuts {
-  left: 5px;
-  width: 220px;
-  padding: 8px 12px;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(320px, 94vw);
+  padding: 0;
+  color: inherit;
+  background: #202329;
+  border: 1px solid #393d46;
+  border-radius: 10px;
+  box-shadow: 0 14px 50px #0006;
 }
-.shortcuts div {
+.shortcuts::backdrop {
+  background: rgb(5 7 10 / 46%);
+}
+.help-content {
+  padding: 14px 20px 18px;
+}
+.help-heading {
+  border-bottom: 1px solid var(--edge);
+  margin-bottom: 8px;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.help-content > div {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 28px;
+  height: 34px;
 }
 .shortcuts kbd:first-of-type {
   margin-left: auto;
@@ -405,21 +424,22 @@ section > header {
   background: rgb(28 31 37 / 93%);
 }
 @media (hover: hover) {
-  section:not(:hover, :has(:focus-visible, :popover-open, input.panel-name))
-    > header {
+  section
+    > header:not(
+      :hover,
+      :has(:focus-visible, :popover-open, input.panel-name)
+    ) {
     background: transparent;
     border-color: transparent;
     color: white;
     mix-blend-mode: difference;
-  }
-  section:not(:hover, :has(:focus-visible, :popover-open, input.panel-name))
-    .panel-name {
-    -webkit-text-stroke: 0.2px currentColor;
-  }
-  section:not(:hover, :has(:focus-visible, :popover-open, input.panel-name))
-    > header
-    > button {
-    opacity: 0;
+
+    & > .panel-name {
+      -webkit-text-stroke: 0.2px currentColor;
+    }
+    & > button {
+      opacity: 0;
+    }
   }
 }
 @media (prefers-reduced-motion: no-preference) {

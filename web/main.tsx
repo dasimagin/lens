@@ -102,7 +102,7 @@ function App() {
           fail={fail}
         />
         {menu === "keys" ? (
-          <Shortcuts step={step} />
+          <Shortcuts step={step} close={() => show("")} />
         ) : (
           (menu === "file" || menu === "add") && (
             <div className="menu" style={{ left: menu === "file" ? 5 : 43 }}>

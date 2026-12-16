@@ -64,7 +64,8 @@ Close hides a panel for reopening from the add menu. Delete removes it.
 
 ## Keyboard playback
 
-Open Help from the Lens menu to see keyboard shortcuts. Space toggles
+Open Help from the Lens menu in a centered dialog. Dismiss it with Escape,
+the close button or a click on the backdrop. Space toggles
 playback. Up and Down double and halve speed within 0.25x to 4x. Left and
 Right seek by the step selected next to Play, multiplied by five with
 Shift. Preserve play state during keyboard seeks. Skip shortcuts while
@@ -73,6 +74,7 @@ editing or navigating menus.
 ## Quiet headers
 
 Overlay headers on the scene without changing canvas size on hover. At
-rest show only a contrast-adaptive title. Reveal controls on hover, focus,
-editing or an open popup. Keep controls accessible on touch screens.
+rest show only a contrast-adaptive title. Reveal controls when the pointer enters
+the 27 px header strip. Keep them visible for keyboard focus, title editing
+or an open popup. Keep controls accessible on touch screens.
 Reserve space for Info text and retain a visible drag target.
