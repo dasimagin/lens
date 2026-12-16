@@ -14,6 +14,7 @@ hugo_site(
     layouts = glob(["layouts/**"]),
     static = [
         "static/favicon.ico",
+        "static/google4b44e7544050c182.html",
         "static/logo.png",
     ],
     theme = ":hextra",
