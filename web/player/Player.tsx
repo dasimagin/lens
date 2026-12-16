@@ -1,4 +1,5 @@
 import { shortcut, steps, stepLabel } from "./shortcuts";
+import "./Player.css";
 import { Timeline } from "./Timeline";
 import { useState, useEffect, useEffectEvent, useRef } from "react";
 import {
@@ -104,12 +105,13 @@ export function Player({
   }
   return (
     <>
-      <footer>
+      <footer className="player">
         <button disabled={!end} title="Start" onClick={() => jump(0)}>
           <SkipBack />
         </button>
         <button
           disabled={!end}
+          className="play"
           title={running ? "Pause" : "Play"}
           onClick={togglePlayback}
         >
@@ -134,22 +136,29 @@ export function Player({
           <SkipForward />
         </button>
         <button
+          className="speed"
           title="Speed"
           onClick={() => rate(speed === 4 ? 0.25 : speed * 2)}
         >
           {speed}x
         </button>
-        <time>{clock(time)}</time>
+        <time className="elapsed">{clock(time)}</time>
         <div className="scrub">
-          {data && end > 0 && (
+          <div className="rail">
             <div
-              className="cached"
-              style={{
-                left: (data.start / end) * 100 + "%",
-                width: ((data.end - data.start) / end) * 100 + "%",
-              }}
+              className="played"
+              style={{ width: end ? (time / end) * 100 + "%" : "0%" }}
             />
-          )}
+            {data && end > 0 && (
+              <div
+                className="cached"
+                style={{
+                  left: (data.start / end) * 100 + "%",
+                  width: ((data.end - data.start) / end) * 100 + "%",
+                }}
+              />
+            )}
+          </div>
           <input
             type="range"
             aria-label="Playback position"
@@ -162,7 +171,11 @@ export function Player({
           />
         </div>
         <time>{clock(end)}</time>
-        <button title="Topic timeline" onClick={() => toggle(!open)}>
+        <button
+          aria-expanded={open}
+          title="Topic timeline"
+          onClick={() => toggle(!open)}
+        >
           {open ? <ChevronDown /> : <ChevronUp />}
         </button>
       </footer>

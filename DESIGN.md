@@ -78,3 +78,7 @@ rest show only a contrast-adaptive title. Reveal controls when the pointer enter
 the 27 px header strip. Keep them visible for keyboard focus, title editing
 or an open popup. Keep controls accessible on touch screens.
 Reserve space for Info text and retain a visible drag target.
+
+Match the player to the 40 px graphite top bar. Emphasize playback and
+elapsed time, distinguish progress from the cache, and keep a generous
+seek target around the thin track. Preserve the order of controls.

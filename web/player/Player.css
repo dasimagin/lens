@@ -1,0 +1,124 @@
+footer.player {
+  height: 40px;
+  padding: 0 9px;
+  gap: 5px;
+  background: linear-gradient(#262a31, #1d2026);
+  border-top: 1px solid rgb(218 230 255 / 12%);
+  color: #c7ced9;
+}
+.player button {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 5px;
+  border-radius: 6px;
+}
+.player .play {
+  border-radius: 50%;
+  background: var(--edge);
+}
+.player .play:enabled {
+  color: #162234;
+  background: #a9caff;
+}
+.player .play:hover:enabled {
+  background: #c6ddff;
+}
+.player .play svg {
+  fill: currentColor;
+  width: 14px;
+  height: 14px;
+}
+.player select,
+.player .speed {
+  height: 24px;
+  color-scheme: dark;
+  font: 500 11px system-ui;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  border: 1px solid rgb(220 230 255 / 11%);
+  border-radius: 5px;
+  background: rgb(10 14 20 / 27%);
+  cursor: pointer;
+}
+.player select {
+  margin-left: 3px;
+  padding: 0 4px;
+}
+.player .speed {
+  min-width: 44px;
+}
+.player select:hover,
+.player button[aria-expanded="true"] {
+  background: var(--edge);
+  color: #d7e7ff;
+}
+.player time {
+  margin: 0 9px;
+  color: #a7b0bf;
+  font-size: 12px;
+}
+.player .elapsed {
+  color: #e4edfa;
+}
+.scrub {
+  position: relative;
+  flex: 1;
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+.rail {
+  position: absolute;
+  inset-inline: 6px;
+  height: 4px;
+  background: #484f5b;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.played,
+.cached {
+  position: absolute;
+  height: 100%;
+  background: #829fc9;
+}
+.cached {
+  background: #bad7ff;
+}
+.scrub input {
+  appearance: none;
+  position: relative;
+  background: transparent;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  accent-color: #bad7ff;
+}
+.scrub input::-webkit-slider-thumb {
+  appearance: none;
+  background: #e1efff;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #252b35;
+}
+.scrub input:hover:enabled::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgb(149 188 255 / 26%);
+}
+.scrub input:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (max-width: 600px) {
+  footer.player {
+    padding: 0 4px;
+    gap: 2px;
+  }
+  .player time {
+    margin: 0 3px;
+    font-size: 11px;
+  }
+  .player time:not(.elapsed) {
+    display: none;
+  }
+}
