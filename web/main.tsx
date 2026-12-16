@@ -2,7 +2,7 @@ import { Shortcuts } from "./player/ShortcutHelp";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { LensButton } from "./LensButton";
-import { Plus, Box, Info, Square, FolderOpen } from "lucide-react";
+import { Plus, Box, Info, Square, FolderOpen, CircleHelp } from "lucide-react";
 import { demo, local, type Recording, type WindowData } from "./tape/recording";
 import { LayoutMenu } from "./workspace/LayoutMenu";
 import { useLayouts } from "./workspace/useLayouts";
@@ -84,21 +84,16 @@ function App() {
             e.target.value = "";
           }}
         />
-        <LensButton onClick={() => show(menu === "file" ? "" : "file")} />
+        <LensButton
+          onClick={() => show(menu === "file" || menu === "keys" ? "" : "file")}
+        />
         <button
           title="Add panel"
           onClick={() => show(menu === "add" ? "" : "add")}
         >
           <Plus size={17} />
         </button>
-        <button
-          title="Keyboard shortcuts"
-          aria-label="Keyboard shortcuts"
-          aria-expanded={menu === "keys"}
-          onClick={() => show(menu === "keys" ? "" : "keys")}
-        >
-          <kbd>A</kbd>
-        </button>
+        <span className="wordmark">Lens</span>
         <LayoutMenu
           library={library}
           change={setLibrary}
@@ -112,15 +107,21 @@ function App() {
           (menu === "file" || menu === "add") && (
             <div className="menu" style={{ left: menu === "file" ? 5 : 43 }}>
               {menu === "file" ? (
-                <button
-                  onClick={() => {
-                    show("");
-                    files.current?.click();
-                  }}
-                >
-                  <FolderOpen />
-                  Open tape...
-                </button>
+                <>
+                  <button
+                    onClick={() => {
+                      show("");
+                      files.current?.click();
+                    }}
+                  >
+                    <FolderOpen />
+                    Open tape...
+                  </button>
+                  <button onClick={() => show("keys")}>
+                    <CircleHelp />
+                    Help
+                  </button>
+                </>
               ) : (
                 <>
                   <button onClick={() => add("Info")}>

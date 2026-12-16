@@ -35,7 +35,6 @@ section,
 nav,
 header,
 footer,
-.topic,
 button {
   display: flex;
   align-items: center;
@@ -69,8 +68,7 @@ button:disabled {
   color: #60636a;
   cursor: default;
 }
-button:hover:enabled,
-.topic:hover {
+button:hover:enabled {
   background: var(--edge);
 }
 svg {
@@ -86,6 +84,30 @@ nav {
   box-shadow: inset 0 1px rgb(255 255 255 / 9%);
   height: 40px;
   gap: 4px;
+}
+nav .wordmark {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding-left: 0.32em;
+  font:
+    550 15px/1.25 "Avenir Next",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #e0e5ed;
+  pointer-events: none;
+}
+@supports (background-clip: text) {
+  nav .wordmark {
+    background: linear-gradient(175deg, #fff 10%, #e1e6ef 50%, #aab5c5 90%);
+    background-clip: text;
+    color: transparent;
+  }
+}
+article {
+  isolation: isolate;
 }
 nav > button {
   height: 34px;
@@ -177,6 +199,7 @@ canvas {
   padding: 10px;
 }
 .info {
+  border-top: 27px solid transparent;
   padding: 16px 12px;
   background: var(--panel);
   height: 100%;
@@ -202,8 +225,7 @@ dd {
 }
 dt,
 h4,
-small,
-.topic svg {
+small {
   color: #979da8;
 }
 h4 {
@@ -213,13 +235,6 @@ h4 {
   font-size: 10px;
   letter-spacing: 1px;
   margin-bottom: 7px;
-}
-.topic {
-  cursor: grab;
-  gap: 6px;
-  height: 25px;
-  margin: 0 -6px;
-  padding: 0 5px;
 }
 small {
   margin-left: auto;
@@ -355,7 +370,7 @@ kbd {
   font: 500 11px system-ui;
 }
 .shortcuts {
-  left: 80px;
+  left: 5px;
   width: 220px;
   padding: 8px 12px;
 }
@@ -377,4 +392,43 @@ footer select {
   border-radius: 4px;
   padding: 2px;
   cursor: pointer;
+}
+
+section {
+  position: relative;
+  isolation: isolate;
+}
+section > header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  background: rgb(28 31 37 / 93%);
+}
+@media (hover: hover) {
+  section:not(:hover, :has(:focus-visible, :popover-open, input.panel-name))
+    > header {
+    background: transparent;
+    border-color: transparent;
+    color: white;
+    mix-blend-mode: difference;
+  }
+  section:not(:hover, :has(:focus-visible, :popover-open, input.panel-name))
+    .panel-name {
+    -webkit-text-stroke: 0.2px currentColor;
+  }
+  section:not(:hover, :has(:focus-visible, :popover-open, input.panel-name))
+    > header
+    > button {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  section > header {
+    transition:
+      background-color 140ms,
+      border-color 140ms;
+  }
+  section > header > button {
+    transition: opacity 140ms;
+  }
 }

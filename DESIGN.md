@@ -22,7 +22,7 @@ Build Vite and TypeScript with Bazel. Pin Tape via Bzlmod. Exercise the
 format with a Tape recording of terrain, a route and a moving robot.
 
 Use the site favicon in the browser tab and its transparent logo in the file menu.
-Keep the player compact.
+Center a small, widely spaced silver Lens title in the bar. Keep the player compact.
 Use cool graphite surfaces and a subtle translucent highlight on the top
 bar. Keep panel geometry unchanged and avoid blurring the live viewports.
 Keep the original transparent 26 px file icon at top left. Show a single
@@ -64,7 +64,7 @@ Close hides a panel for reopening from the add menu. Delete removes it.
 
 ## Keyboard playback
 
-Put a keycap A after the add button for shortcut help. Space toggles
+Open Help from the Lens menu to see keyboard shortcuts. Space toggles
 playback. Up and Down double and halve speed within 0.25x to 4x. Left and
 Right seek by the step selected next to Play, multiplied by five with
 Shift. Preserve play state during keyboard seeks. Skip shortcuts while

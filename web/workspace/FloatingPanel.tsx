@@ -25,10 +25,10 @@ export function FloatingPanel({ bounds, change, raise, children }: Props) {
       return;
     if (e.button !== 0) return;
     start.current = { x: e.clientX, y: e.clientY, size, bounds };
-    e.currentTarget.setPointerCapture(e.pointerId);
+    target.setPointerCapture(e.pointerId);
   }
   function drag(e: PointerEvent<HTMLDivElement>) {
-    if (!start.current || !e.currentTarget.hasPointerCapture(e.pointerId))
+    if (!start.current || !(e.target as Element).hasPointerCapture(e.pointerId))
       return;
     const rect = e.currentTarget.parentElement!.getBoundingClientRect();
     const { x, y, width, height } = start.current.bounds;

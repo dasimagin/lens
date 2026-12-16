@@ -22,8 +22,8 @@ export function LensButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       className="lens-button"
-      aria-label="File"
-      title="File"
+      aria-label="Lens menu"
+      title="Lens menu"
       onClick={onClick}
       onPointerMove={reflect}
       onPointerLeave={reset}

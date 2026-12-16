@@ -2,7 +2,12 @@ import { stepLabel } from "./shortcuts";
 
 export function Shortcuts({ step }: { step: number }) {
   return (
-    <div className="menu shortcuts">
+    <div
+      className="menu shortcuts"
+      role="group"
+      aria-label="Keyboard shortcuts"
+    >
+      <div className="options-title">Keyboard shortcuts</div>
       <div>
         Play / pause <kbd>Space</kbd>
       </div>
