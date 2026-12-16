@@ -4,20 +4,33 @@ import { createRoot } from "react-dom/client";
 import { LensButton } from "./LensButton";
 import { Plus, Box, Info, Square, FolderOpen } from "lucide-react";
 import { demo, local, type Recording, type WindowData } from "./tape/recording";
-import { dimension } from "./tape/markers";
+import { LayoutMenu } from "./workspace/LayoutMenu";
+import { useLayouts } from "./workspace/useLayouts";
+import { setItem } from "./workspace/library";
 import { Workspace } from "./workspace/Workspace";
-import { panel, split, layout, dock, type Kind } from "./workspace/layout";
+import { panel, dock, type Layout, type Kind } from "./workspace/layout";
 import { Player } from "./player/Player";
 import "./style.css";
 
+const demoMode = new URLSearchParams(location.search).has("demo");
 function App() {
-  const [current, update] = useState(() => layout("Default"));
+  const {
+    library,
+    setLibrary,
+    schedule,
+    error,
+    setError: fail,
+  } = useLayouts(demoMode);
+  const current = library.items[library.active];
+  function update(value: Layout) {
+    setLibrary((prev) => setItem(prev, prev.active, value));
+  }
   const [step, setStep] = useState(1000);
   const [menu, show] = useState("");
   const [tape, setTape] = useState<Recording>();
   const [time, seek] = useState(0);
   const [data, setData] = useState<WindowData>();
-  const [error, fail] = useState("");
+
   const files = useRef<HTMLInputElement>(null);
   async function open(selected?: File[]) {
     try {
@@ -27,29 +40,12 @@ function App() {
       setData(initial);
       seek(0);
       fail("");
-      if (!selected) {
-        const ids = (dim: number) =>
-          next.tracks
-            .filter((t) => dimension(t.type) === dim)
-            .map((t) => t.name);
-        update(
-          layout(
-            "Demo",
-            split(
-              panel("Info"),
-              split(panel("3D", ids(3)), panel("2D", ids(2)), "row", 0.69),
-              "row",
-              0.18,
-            ),
-          ),
-        );
-      }
     } catch (e) {
       fail(String(e));
     }
   }
   useEffect(() => {
-    if (new URLSearchParams(location.search).has("demo")) void open();
+    if (demoMode) void open();
   }, []);
   const center = Math.round(time / 750);
   useEffect(() => {
@@ -103,10 +99,17 @@ function App() {
         >
           <kbd>A</kbd>
         </button>
+        <LayoutMenu
+          library={library}
+          change={setLibrary}
+          open={menu === "layouts"}
+          show={(open) => show(open ? "layouts" : "")}
+          fail={fail}
+        />
         {menu === "keys" ? (
           <Shortcuts step={step} />
         ) : (
-          menu && (
+          (menu === "file" || menu === "add") && (
             <div className="menu" style={{ left: menu === "file" ? 5 : 43 }}>
               {menu === "file" ? (
                 <button
@@ -150,17 +153,16 @@ function App() {
         )}
       </nav>
       <article>
-        {
-          <Workspace
-            layout={current}
-            update={update}
-            tape={tape}
-            time={time}
-            data={
-              data && time >= data.start && time <= data.end ? data : undefined
-            }
-          />
-        }
+        <Workspace
+          saveCamera={schedule}
+          layout={current}
+          update={update}
+          tape={tape}
+          time={time}
+          data={
+            data && time >= data.start && time <= data.end ? data : undefined
+          }
+        />
         {error && (
           <button className="error" onClick={() => fail("")}>
             {error}

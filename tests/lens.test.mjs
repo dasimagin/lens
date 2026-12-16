@@ -143,3 +143,67 @@ test("keyboard seeks use the selected step and respect recording limits", () => 
   expect(press("ArrowDown", false, 0.25).speed).toBe(0.25);
   expect(press(" ").play).toBe(true);
 });
+
+import { encodeLayout, decodeLayout } from "../web/workspace/layoutJson";
+import {
+  initialLibrary,
+  serialize,
+  removeItem,
+} from "../web/workspace/library";
+
+test("JSON round trip includes names, camera and floating bounds, without runtime ids", () => {
+  const a = panel("3D", ["/sensors/points"]);
+  a.name = "Survey";
+  a.camera.zoom = 2;
+  a.grid = true;
+  a.axes = true;
+  const b = panel("Info");
+  const c = panel("2D", null);
+  const d = panel("3D", []);
+  const original = layout(
+    "Survey layout",
+    split(split(a, b, "column", 0.3), split(c, d)),
+  );
+  const value = panelAction(panelAction(original, c, "float"), d, "close");
+  const json = JSON.stringify(encodeLayout(value));
+  expect(json).not.toContain('"id"');
+  const copy = decodeLayout(JSON.parse(json));
+  expect(encodeLayout(copy)).toEqual(encodeLayout(value));
+  expect(copy.root.a.id).not.toBe(a.id);
+  copy.root.a.camera.zoom = 3;
+  expect(a.camera.zoom).toBe(2);
+  expect(copy.root.a.camera.matrix(300, 400)).toHaveLength(16);
+});
+
+test("reject invalid layout before replacing a workspace", () => {
+  const input = encodeLayout(layout("L", panel("3D")));
+  for (const patch of [
+    { version: 2 },
+    { name: "" },
+    { root: { type: "bad" } },
+    { root: { ...input.root, topics: [7] } },
+    { root: { ...input.root, camera: { ...input.root.camera, zoom: 0 } } },
+    { root: { type: "split", ratio: 1, children: [], direction: "vertical" } },
+    {
+      floating: [
+        { panel: input.root, bounds: { x: 0.9, width: 0.5, y: 0, height: 1 } },
+      ],
+    },
+  ]) {
+    expect(() => decodeLayout({ ...input, ...patch })).toThrow(
+      /Invalid layout/,
+    );
+  }
+});
+test("restore last layout including explicit demo switches", () => {
+  const library = initialLibrary(false, null);
+  expect(library.items[library.active].root).toBeNull();
+  const demo = initialLibrary(true, serialize(library));
+  expect(demo.items[demo.active].name).toBe("Demo");
+  demo.active = 2;
+  const restored = initialLibrary(true, serialize(demo));
+  expect(restored.items[restored.active].name).toBe("2D");
+  const remaining = removeItem(restored, 1);
+  expect(remaining.items[remaining.active].name).toBe("2D");
+  expect(remaining.items.length).toBe(4);
+});

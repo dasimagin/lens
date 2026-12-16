@@ -69,3 +69,10 @@ playback. Up and Down double and halve speed within 0.25x to 4x. Left and
 Right seek by the step selected next to Play, multiplied by five with
 Shift. Preserve play state during keyboard seeks. Skip shortcuts while
 editing or navigating menus.
+
+## Quiet headers
+
+Overlay headers on the scene without changing canvas size on hover. At
+rest show only a contrast-adaptive title. Reveal controls on hover, focus,
+editing or an open popup. Keep controls accessible on touch screens.
+Reserve space for Info text and retain a visible drag target.
