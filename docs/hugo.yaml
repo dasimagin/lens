@@ -1,6 +1,7 @@
 baseURL: https://dasimagin.github.io/lens/
 title: Lens
 theme: hextra
+disableKinds: [taxonomy, term]
 
 params:
   footer:
