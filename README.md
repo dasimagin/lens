@@ -39,5 +39,5 @@ For a five-second preview (816 MB), use a different output directory.
 bazel run //:generate_waves -- "$PWD/waves-preview.tape" --seconds 5
 ```
 
-In Lens, choose Open tape and select meta, index and data together.
+In Lens, click LENS, choose Open and select meta, index and data together.
 Choose the 3D layout and enable /waves in its settings.

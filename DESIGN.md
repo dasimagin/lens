@@ -1,7 +1,8 @@
 # Lens workspace
 
-Start with an empty split tree. The 40 px top bar contains the file menu
-and panel picker on the left. Place the layout selector on the right.
+Start with an empty split tree. The 40 px top bar contains the panel picker
+on the left and the file menu in the center. Place the layout selector on
+the right.
 Users can add, split, move, resize and close Info, 3D and 2D panels.
 Drag topics from Info to assign them to individual views.
 
@@ -28,10 +29,9 @@ Build Vite and TypeScript with Bazel. Pin Tape via Bzlmod. Exercise the
 format with a Tape recording of terrain, a route and a moving robot.
 
 Use the site favicon in the browser tab and its transparent logo in the file menu.
-Center a small, widely spaced silver Lens title in the bar. Keep the player compact.
+Center the logo and a small, widely spaced silver Lens title in the bar. Together they are one button, which opens the file menu below it. Keep the player compact.
 Use flat graphite surfaces for panels and toolbars. Keep panel geometry unchanged and avoid blurring the live viewports.
-Keep the original transparent 26 px file icon at top left. Show a single
-soft reflection on hover. Disable tracking for reduced motion.
+Keep the original transparent logo at 26 px.
 
 ## Panel options
 

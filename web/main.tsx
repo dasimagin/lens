@@ -84,16 +84,15 @@ function App() {
             e.target.value = "";
           }}
         />
-        <LensButton
-          onClick={() => show(menu === "file" || menu === "keys" ? "" : "file")}
-        />
         <button
           title="Add panel"
           onClick={() => show(menu === "add" ? "" : "add")}
         >
           <Plus size={17} />
         </button>
-        <span className="wordmark">Lens</span>
+        <LensButton
+          onClick={() => show(menu === "file" || menu === "keys" ? "" : "file")}
+        />
         <LayoutMenu
           library={library}
           change={setLibrary}
@@ -105,7 +104,14 @@ function App() {
           <Shortcuts step={step} close={() => show("")} />
         ) : (
           (menu === "file" || menu === "add") && (
-            <div className="menu" style={{ left: menu === "file" ? 5 : 43 }}>
+            <div
+              className="menu"
+              style={
+                menu === "file"
+                  ? { left: "50%", transform: "translateX(-50%)" }
+                  : { left: 5 }
+              }
+            >
               {menu === "file" ? (
                 <>
                   <button
@@ -115,7 +121,7 @@ function App() {
                     }}
                   >
                     <FolderOpen />
-                    Open tape...
+                    Open...
                   </button>
                   <button onClick={() => show("keys")}>
                     <CircleHelp />

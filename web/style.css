@@ -81,20 +81,6 @@ nav {
   height: 40px;
   gap: 4px;
 }
-nav .wordmark {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  padding-left: 0.32em;
-  font:
-    550 15px/1.25 "Avenir Next",
-    system-ui,
-    sans-serif;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: #e0e5ed;
-  pointer-events: none;
-}
 article {
   isolation: isolate;
 }
