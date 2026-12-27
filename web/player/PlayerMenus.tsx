@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from "lucide-react";
+import { Check } from "lucide-react";
 import { useId, useRef, type ReactNode } from "react";
 import { steps, stepLabel } from "./shortcuts";
 import type { Clock } from "../tape/format";
@@ -37,7 +37,6 @@ function Menu({
         }}
       >
         {label}
-        <ChevronDown />
       </button>
       <div
         className="player-menu"

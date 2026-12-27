@@ -6,8 +6,8 @@ import { useState, useEffect, useEffectEvent, useRef } from "react";
 import {
   ChevronUp,
   ChevronDown,
-  SkipBack,
-  SkipForward,
+  Rewind,
+  FastForward,
   Play,
   Pause,
 } from "lucide-react";
@@ -110,18 +110,17 @@ export function Player({
       <div className="controls">
         <div className="transport">
           <button disabled={!end} title="Start" onClick={() => jump(0)}>
-            <SkipBack />
+            <Rewind />
           </button>
           <button
             disabled={!end}
-            className="play"
             title={running ? "Pause" : "Play"}
             onClick={togglePlayback}
           >
             {running ? <Pause /> : <Play />}
           </button>
           <button disabled={!end} title="End" onClick={() => jump(end)}>
-            <SkipForward />
+            <FastForward />
           </button>
         </div>
         <PlayerMenus

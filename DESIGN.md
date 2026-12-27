@@ -90,6 +90,8 @@ Match the player to the 40 px graphite top bar. Emphasize playback and
 elapsed time, distinguish progress from the cache, and keep a generous
 seek target around the thin track. Group back, play and forward, followed by
 speed, the elapsed time menu and the jump step. Use tabular system digits.
+Draw back, play and forward as solid bright shapes. Back and forward are
+double triangles.
 Fade progress toward the start, soften the playhead and mark cache
 coverage separately. The clock menu selects publish (default) or source
 timestamps for index ranges, messages, duration and timeline. Keep elapsed

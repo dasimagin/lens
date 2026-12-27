@@ -17,13 +17,14 @@ footer.player {
   min-width: 28px;
   padding: 0 5px;
 }
-.player .play:enabled {
+.transport button:enabled {
   color: #f2f4f8;
 }
-.player .play svg {
+.transport svg {
   fill: currentColor;
-  width: 16px;
-  height: 16px;
+  stroke: none;
+  width: 18px;
+  height: 18px;
 }
 .player time {
   white-space: nowrap;
@@ -50,17 +51,11 @@ footer.player {
   grid-row: 1;
 }
 .player-choice {
-  gap: 4px;
   color: #c9cfd8;
   font-variant-numeric: tabular-nums;
 }
-.player-choice svg {
-  width: 12px;
-  height: 12px;
-  color: #929aa6;
-}
 .player-choice:first-of-type {
-  min-width: 60px;
+  min-width: 44px;
 }
 .player-menu {
   position: fixed;
@@ -100,8 +95,5 @@ footer.player {
   .player .transport button {
     padding: 0;
     min-width: 22px;
-  }
-  .player-choice:first-of-type {
-    min-width: 44px;
   }
 }
