@@ -18,16 +18,7 @@ export function initialLibrary(demo: boolean, stored: string | null): Library {
       demoSeeded: saved.demoSeeded === true,
     };
   } else {
-    library = {
-      items: [
-        layout("Default"),
-        layout("3D", panel("3D", null)),
-        layout("2D", panel("2D", null)),
-        layout("3D + 2D", split(panel("3D", null), panel("2D", null))),
-      ],
-      active: 0,
-      demoSeeded: false,
-    };
+    library = { items: [layout("Default")], active: 0, demoSeeded: false };
   }
   if (demo && !library.demoSeeded) {
     library.demoSeeded = true;

@@ -40,4 +40,4 @@ bazel run //:generate_waves -- "$PWD/waves-preview.tape" --seconds 5
 ```
 
 In Lens, click LENS, choose Open and select meta, index and data together.
-Choose the 3D layout and enable /waves in its settings.
+Add a 3D panel and enable /waves in its settings.

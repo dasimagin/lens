@@ -188,15 +188,16 @@ test("reject invalid layout before replacing a workspace", () => {
 });
 test("restore last layout including explicit demo switches", () => {
   const library = initialLibrary(false, null);
-  expect(library.items[library.active].root).toBeNull();
+  expect(library.items).toEqual([layout("Default")]);
+  library.items.push(layout("Mine"));
   const demo = initialLibrary(true, serialize(library));
   expect(demo.items[demo.active].name).toBe("Demo");
-  demo.active = 2;
+  demo.active = 1;
   const restored = initialLibrary(true, serialize(demo));
-  expect(restored.items[restored.active].name).toBe("2D");
-  const remaining = removeItem(restored, 1);
-  expect(remaining.items[remaining.active].name).toBe("2D");
-  expect(remaining.items.length).toBe(4);
+  expect(restored.items[restored.active].name).toBe("Mine");
+  const remaining = removeItem(restored, 0);
+  expect(remaining.items[remaining.active].name).toBe("Mine");
+  expect(remaining.items.length).toBe(2);
 });
 
 test("source timeline uses source bounds and returns the same marker bytes", async () => {

@@ -43,10 +43,10 @@ the scene camera. The indicator follows rotation only, at fixed screen size.
 
 ## Named layouts
 
-Start with Default (empty), 3D, 2D and 3D + 2D. The demo link seeds a
-separate Demo layout. The top-right selector switches layouts without
-changing the recording or playback time. Each row has an ellipsis for
-export, import, duplicate, rename and delete. A single plus creates an
+Start with one empty layout, Default. There are no presets. Only the demo
+link seeds a separate Demo layout. The top-right selector switches layouts
+without changing the recording or playback time. Each row has an ellipsis
+for export, import, duplicate, rename and delete. A single plus creates an
 empty layout. Confirm replacement and deletion. Double-click a panel title
 or use Rename in its menu to edit the title in place.
 
@@ -54,7 +54,7 @@ Save the layouts and current selection in localStorage. Export one layout
 as version 1 JSON with name and root. An empty root is null. A split has
 type "split", direction "horizontal" or "vertical", ratio and two children.
 Panel types are "info", "3d" and "2d". Preserve panel names, topic names,
-grid, axes and camera (yaw, pitch, zoom, x, y). Presets can follow all
+grid, axes and camera (yaw, pitch, zoom, x, y). A panel can follow all
 compatible topics with null. An empty list selects none. Runtime ids, GPU
 resources and recording data never enter the file. Validate the complete
 tree before replacing anything. Save camera changes outside the draw loop.
