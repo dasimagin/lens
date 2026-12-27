@@ -3,7 +3,7 @@
 Start with an empty split tree. The 40 px top bar contains the panel picker
 on the left and the file menu in the center. Place the layout selector on
 the right.
-Users can add, split, move, resize and close Info, 3D and 2D panels.
+Users can add, split, move, resize and delete Info, 3D and 2D panels.
 Drag topics from Info to assign them to individual views.
 
 The thin player owns one selected clock. The global scrubber covers the
@@ -34,7 +34,8 @@ Keep the original transparent logo at 26 px.
 
 ## Panel options
 
-Use a top-right ellipsis on every panel for local actions including close.
+Use a top-right ellipsis on every panel for local actions: rename, float or
+dock, and delete.
 The 3D popup lists compatible topics with independent checkboxes. Share
 selection with drag and drop. Keep the XY grid and lower-left XYZ indicator
 off by default and store both on the panel. Project the grid at Z = 0 with
@@ -62,9 +63,8 @@ Separate panel actions (ellipsis) from display settings (gear). For 3D
 put XY grid and XYZ axes above the topic tree. 2D only needs topic settings.
 Group paths by slash, with collapsible branches in Info and tri-state
 selection per compatible subtree in views. Keep exact topic names intact.
-Allow duplicating a panel, floating it above the grid, moving and resizing
-it, and docking it again. Store floating bounds as workspace fractions.
-Close hides a panel for reopening from the add menu. Delete removes it.
+Allow floating a panel above the grid, moving and resizing it, and docking
+it again. Store floating bounds as workspace fractions.
 
 ## Keyboard playback
 

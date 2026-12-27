@@ -146,17 +146,6 @@ function App() {
                     <Square />
                     2D
                   </button>
-                  {current.closed.map((p) => (
-                    <button
-                      key={p.id}
-                      onClick={() => {
-                        update(dock(current, p));
-                        show("");
-                      }}
-                    >
-                      Reopen {p.name}
-                    </button>
-                  ))}
                 </>
               )}
             </div>

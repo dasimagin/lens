@@ -37,7 +37,6 @@ export function encodeLayout(value: Layout) {
       bounds: { ...f.bounds },
       panel: encodeNode(f.panel),
     })),
-    closed: value.closed.map(encodeNode),
   };
 }
 
@@ -120,10 +119,6 @@ export function decodeLayout(value: unknown): Layout {
     name(v.name),
     v.root === null ? null : decodeNode(v.root),
   );
-  if (v.closed !== undefined) {
-    check(Array.isArray(v.closed), "closed panels");
-    result.closed = v.closed.map(decodePanel);
-  }
   if (v.floating !== undefined) {
     check(Array.isArray(v.floating), "floating panels");
     result.floating = v.floating.map((entry) => {

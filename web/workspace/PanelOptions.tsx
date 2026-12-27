@@ -1,9 +1,7 @@
 import {
   Ellipsis,
   Pencil,
-  X,
   Settings,
-  Copy,
   PanelsTopLeft,
   PanelTop,
   Trash2,
@@ -108,10 +106,6 @@ export function PanelOptions({ panel, topics, change, floating, act }: Props) {
           <Pencil />
           Rename
         </button>
-        <button onClick={() => act("duplicate")}>
-          <Copy />
-          Duplicate
-        </button>
         {floating ? (
           <button onClick={() => act("dock")}>
             <PanelsTopLeft />
@@ -124,10 +118,6 @@ export function PanelOptions({ panel, topics, change, floating, act }: Props) {
           </button>
         )}
         <hr />
-        <button onClick={() => act("close")}>
-          <X />
-          Close
-        </button>
         <button onClick={() => act("delete")}>
           <Trash2 />
           Delete

@@ -10,7 +10,6 @@ import {
   replace,
   layout,
   panelAction,
-  dock,
 } from "../web/workspace/layout";
 
 import { toggleBranch, topicTree } from "../web/workspace/topics";
@@ -108,22 +107,17 @@ test("toggle a whole path including a parent topic, without matching similar pre
   ]);
 });
 
-test("float, copy, dock, hide and reopen without sharing the camera", () => {
+test("float, dock and delete a panel", () => {
   const p = panel("3D", ["/path"]);
-  const floating = panelAction(layout("Example", p), p, "float");
-  expect(floating.root).toBeNull();
-  const pair = panelAction(floating, p, "duplicate");
-  const copy = pair.floating[1].panel;
-  copy.camera.zoom = 5;
-  expect(p.camera.zoom).toBe(1);
-  const docked = panelAction(pair, copy, "dock");
-  expect(docked.root).toBe(copy);
-  const hidden = panelAction(docked, p, "close");
-  expect(hidden.closed).toEqual([p]);
-  expect(hidden.floating).toHaveLength(0);
-  const restored = dock(hidden, p);
-  expect(restored.closed).toHaveLength(0);
-  expect(panelAction(restored, p, "delete").root).toBe(copy);
+  const other = panel("2D");
+  const floating = panelAction(layout("Example", split(p, other)), p, "float");
+  expect(floating.root).toBe(other);
+  expect(floating.floating[0].panel).toBe(p);
+  const docked = panelAction(floating, p, "dock");
+  expect(docked.root).toMatchObject({ a: other, b: p });
+  expect(docked.floating).toHaveLength(0);
+  expect(panelAction(docked, p, "delete").root).toBe(other);
+  expect(panelAction(floating, p, "delete").floating).toHaveLength(0);
 });
 
 import { shortcut } from "../web/player/shortcuts";
@@ -159,15 +153,17 @@ test("JSON round trip includes names, camera and floating bounds, without runtim
     "Survey layout",
     split(split(a, b, "column", 0.3), split(c, d)),
   );
-  const value = panelAction(panelAction(original, c, "float"), d, "close");
+  const value = panelAction(original, c, "float");
   const json = JSON.stringify(encodeLayout(value));
   expect(json).not.toContain('"id"');
   const copy = decodeLayout(JSON.parse(json));
   expect(encodeLayout(copy)).toEqual(encodeLayout(value));
-  expect(copy.root.a.id).not.toBe(a.id);
-  copy.root.a.camera.zoom = 3;
+  const restored = copy.root.a.a;
+  expect(restored.name).toBe("Survey");
+  expect(restored.id).not.toBe(a.id);
+  restored.camera.zoom = 3;
   expect(a.camera.zoom).toBe(2);
-  expect(copy.root.a.camera.matrix(300, 400)).toHaveLength(16);
+  expect(restored.camera.matrix(300, 400)).toHaveLength(16);
 });
 
 test("reject invalid layout before replacing a workspace", () => {
