@@ -27,6 +27,7 @@ export function Player({
   time,
   seek,
   data,
+  ready,
   step,
   setStep,
   menuOpen,
@@ -40,6 +41,7 @@ export function Player({
   time: number;
   seek: (t: number) => void;
   data?: WindowData;
+  ready: boolean;
 }) {
   const [open, toggle] = useState(false);
   const [running, play] = useState(false);
@@ -58,8 +60,12 @@ export function Player({
     if (running) jump(time);
     setSpeed(value);
   }
+  const start = useEffectEvent(() => {
+    anchor.current = { time, now: performance.now() };
+  });
   useEffect(() => {
-    if (!running) return;
+    if (!running || !ready) return;
+    start();
     let frame = 0;
     function tick(now: number) {
       const next =
@@ -70,7 +76,7 @@ export function Player({
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [running, speed, end, seek]);
+  }, [running, ready, speed, end, seek]);
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (
       !end ||

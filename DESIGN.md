@@ -77,6 +77,11 @@ Shift. All seeks preserve playback state and speed. Stop at the end of the
 recording. Skip shortcuts while
 editing or navigating menus.
 
+After a jump, move the playhead at once, but keep the last complete frame in
+the views until the new part is loaded. Never clear the views in between.
+Playback waits for the part and then continues from the target, so that it
+skips no messages.
+
 ## Quiet headers
 
 Overlay headers on the scene without changing canvas size on hover. At

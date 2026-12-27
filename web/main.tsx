@@ -61,6 +61,10 @@ function App() {
       active = false;
     };
   }, [tape, center]);
+  // The views keep the last complete frame while the next part is loading.
+  const ready = !!data && time >= data.start && time <= data.end;
+  const frame = useRef({ time, data });
+  if (ready) frame.current = { time, data };
   function add(kind: Kind) {
     const next = panel(kind);
     update(dock(current, next));
@@ -165,10 +169,8 @@ function App() {
           layout={current}
           update={update}
           tape={tape}
-          time={time}
-          data={
-            data && time >= data.start && time <= data.end ? data : undefined
-          }
+          time={frame.current.time}
+          data={frame.current.data}
         />
         {error && (
           <button className="error" onClick={() => fail("")}>
@@ -187,6 +189,7 @@ function App() {
         key={tape?.name}
         tape={tape}
         data={data}
+        ready={ready}
         time={time}
         seek={seek}
       />
