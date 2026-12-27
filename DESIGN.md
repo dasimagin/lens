@@ -108,8 +108,9 @@ player for speed, clock and step, with no native select overlays.
 ## Published site
 
 Publish the documentation and the app together on GitHub Pages. Everything
-is static. The landing page has two buttons, one for the demo and one for
-the repository. The app lives in app/ and opens the demo with ?demo. Without
+is static. The landing page puts the lens and the name on one line, in the
+lettering of the app header, above two buttons for the demo and the
+repository. The app lives in app/ and opens the demo with ?demo. Without
 it, the app starts empty and reads local files, which never leave the
 browser. Compress the demo recording to keep the download small.
 Publish from master only after the build and all tests pass.

@@ -1,11 +1,13 @@
 {{ define "main" }}
-  <main id="content" class="lens">
-    <h1>{{ .Title }}</h1>
-    <img src="{{ "logo.png" | relURL }}" width="144" height="144" alt="">
+  <main id="content" class="lens-landing">
+    <h1>
+      <img src="{{ "logo.png" | relURL }}" width="64" height="64" alt="">
+      {{ .Title }}
+    </h1>
     <p>{{ .Description }}</p>
     <div class="lens-actions">
       <a class="lens-cta" href="{{ "app/" | relURL }}?demo">Try the demo <span aria-hidden="true">&rarr;</span></a>
-      <a href="https://github.com/dasimagin/lens">
+      <a class="lens-github" href="https://github.com/dasimagin/lens">
         {{ partial "utils/icon.html" (dict "name" "github" "attributes" `width="20" height="20" aria-hidden="true"`) }}
         GitHub
       </a>
