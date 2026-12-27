@@ -28,7 +28,7 @@ of React state.
 Build Vite and TypeScript with Bazel. Pin Tape via Bzlmod. Exercise the
 format with a Tape recording of terrain, a route and a moving robot.
 
-Use the site favicon in the browser tab and its transparent logo in the file menu.
+Show only the name LENS in the browser tab, without an icon. Use the transparent logo in the file menu.
 Center the logo and a small, widely spaced silver Lens title in the bar. Together they are one button, which opens the file menu below it. Keep the player compact.
 Use flat graphite surfaces for panels and toolbars. Keep panel geometry unchanged and avoid blurring the live viewports.
 Keep the original transparent logo at 26 px.
