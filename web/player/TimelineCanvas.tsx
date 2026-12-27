@@ -23,16 +23,17 @@ export const RulerCanvas = memo(function RulerCanvas({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
-    const ctx = context(ref.current!, width, 32);
+    const ctx = context(ref.current!, width, 28);
     if (!range.span || !width) return;
     ctx.font = "10px system-ui";
-    for (const { x, label } of ticks(range, width)) {
-      ctx.fillStyle = label ? "#9099a7" : "#565d68";
-      ctx.fillRect(Math.round(x), label ? 19 : 24, 1, label ? 10 : 5);
+    for (const { x, label, fine } of ticks(range, width)) {
+      const height = label ? 9 : fine ? 3 : 5;
+      ctx.fillStyle = label ? "#9099a7" : fine ? "#454b55" : "#656d79";
+      ctx.fillRect(Math.round(x), 22 - height, 1, height);
       if (!label) continue;
       const w = ctx.measureText(label).width;
       ctx.fillStyle = "#afb6c1";
-      if (x + w + 4 < width) ctx.fillText(label, x + 3, 16);
+      if (x + w + 4 < width) ctx.fillText(label, x + 3, 13);
     }
   }, [width, range]);
   return <canvas ref={ref} />;

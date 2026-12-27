@@ -71,7 +71,7 @@ Close hides a panel for reopening from the add menu. Delete removes it.
 
 Open Help from the Lens menu in a centered dialog. Dismiss it with Escape,
 the close button or a click on the backdrop. Space toggles
-playback. Up and Down double and halve speed within 0.25x to 4x. Left and
+playback. Up and Down double and halve speed within x0.25 to x4. Left and
 Right seek by the step selected after the clock, multiplied by five with
 Shift. All seeks preserve playback state and speed. Stop at the end of the
 recording. Skip shortcuts while
@@ -91,25 +91,30 @@ visible under it. Keep them visible for keyboard focus, title editing
 or an open popup. Keep controls accessible on touch screens.
 Reserve space for Info text and retain a visible drag target.
 
-Match the player to the 40 px graphite top bar. Emphasize playback and
-elapsed time, distinguish progress from the cache, and keep a generous
-seek target around the thin track. Group back, play and forward, followed by
-speed, the elapsed time menu and the jump step. Use tabular system digits.
+Keep the player a little thinner than the top bar, 32 px in the same
+graphite. Emphasize playback and elapsed time, distinguish progress from the
+cache, and keep a generous seek target around the thin track. Group back,
+play and forward, followed by speed, the elapsed time menu and the jump
+step. Set the elapsed time in the typeface of the title, thin and with
+tabular digits.
 Draw back, play and forward as solid bright shapes. Back and forward are
 double triangles.
 Fade progress toward the start, soften the playhead and mark cache
-coverage separately. The clock menu selects publish (default) or source
-timestamps for index ranges, messages, duration and timeline. Keep elapsed
-time when switching, clamped to the selected duration.
+coverage separately with a bright line under the track. The clock menu
+selects publish (default) or source timestamps for index ranges, messages,
+duration and timeline. Keep elapsed time when switching, clamped to the
+selected duration.
 Show only elapsed time in the player. Keep total duration in Info.
 
-The main timeline labels elapsed time at adaptive intervals. Click or
-drag to seek. Zoom around the pointer with the wheel. Shift-drag pans
+The main timeline labels elapsed time at adaptive intervals. Like a ruler,
+it has three lengths of ticks: labeled, every fifth and every tenth of the
+labeled interval. Click or drag to seek. Zoom around the pointer with the wheel. Shift-drag pans
 the visible interval. Double-click restores the full range. The local
 topic drawer continues to show only cached timestamps.
 Use one time transform for ticks and cached topic messages. A red flag
 sits above a single vertical hairline spanning the ruler and all open
-rows. Keep the drawer aligned when scrolling, resizing and zooming.
+rows. It sticks out a little above the player, like a mechanical pointer.
+Keep the drawer aligned when scrolling, resizing and zooming.
 Keep the jump step inside the time menu. Use anchored menus above the
 player for speed, clock and step, with no native select overlays.
 

@@ -247,7 +247,8 @@ test("zoom keeps a message beneath the pointer; pan and seek stay in bounds", ()
 test("ticks align with elapsed seconds and adapt to millisecond ranges", () => {
   const full = ticks({ start: 0, span: 30000 }, 900);
   expect(full.find((t) => t.label === "0:15").x).toBe(450);
-  expect(full.some((t) => t.label === "")).toBe(true);
+  const lengths = full.slice(0, 11).map((t) => (t.label ? 2 : t.fine ? 0 : 1));
+  expect(lengths).toEqual([2, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2]);
   const detail = ticks({ start: 59990, span: 20 }, 1000);
   expect(detail.find((t) => t.label === "1:00.000").x).toBe(500);
 });

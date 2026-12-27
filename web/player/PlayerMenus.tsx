@@ -91,22 +91,22 @@ export function PlayerMenus({
 }: Props) {
   return (
     <>
-      <Menu title="Playback speed" label={speed + "x"}>
+      <Menu title="Playback speed" label={"x" + speed}>
         {[0.25, 0.5, 1, 2, 4].map((value) => (
           <Option
             key={value}
             selected={value === speed}
             choose={() => rate(value)}
           >
-            {value}x
+            x{value}
           </Option>
         ))}
       </Menu>
       <Menu
         title="Time settings"
-        label={<time className="elapsed">{elapsed}</time>}
+        label={<time>{elapsed}</time>}
       >
-        <div className="options-title">Time basis</div>
+        <div className="options-title">Timeline</div>
         <Option selected={clock === "publish"} choose={() => select("publish")}>
           Publish time
         </Option>

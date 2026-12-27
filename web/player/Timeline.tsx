@@ -151,7 +151,7 @@ export function Timeline({ tape, data, time, jump, open }: Props) {
                 resize(
                   Math.min(
                     innerHeight * 0.65,
-                    Math.max(54, innerHeight - e.clientY - 40),
+                    Math.max(54, innerHeight - e.clientY - 32),
                   ),
                 );
             }}

@@ -1,7 +1,7 @@
 footer.player {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) 28px;
-  grid-template-rows: 40px;
+  grid-template-rows: 32px;
   height: auto;
   padding: 0 10px;
   gap: 0 10px;
@@ -13,7 +13,7 @@ footer.player {
   align-items: center;
 }
 .player button {
-  height: 28px;
+  height: 26px;
   min-width: 28px;
   padding: 0 5px;
 }
@@ -29,15 +29,12 @@ footer.player {
 .player time {
   white-space: nowrap;
   font:
-    450 13px/1 system-ui,
+    400 14px/1 "Avenir Next",
+    system-ui,
     sans-serif;
   font-variant-numeric: tabular-nums lining-nums;
-  letter-spacing: 0.015em;
-  color: #a6aebb;
-}
-.player .elapsed {
+  letter-spacing: 0.04em;
   color: #edf1f6;
-  font-weight: 550;
 }
 .controls {
   grid-column: 1;

@@ -34,15 +34,16 @@ export function ticks(range: Range, width: number) {
   const target = (range.span * 86) / Math.max(1, width);
   const step =
     intervals.find((i) => i >= target) ?? Math.ceil(target / 3600000) * 3600000;
-  const minor = step / 5;
+  const tenth = step / 10;
   const marks = [];
-  const first = Math.ceil(range.start / minor);
-  const last = Math.floor((range.start + range.span) / minor);
+  const first = Math.ceil(range.start / tenth);
+  const last = Math.floor((range.start + range.span) / tenth);
   for (let i = first; i <= last; i++) {
-    const time = i * minor;
+    const time = i * tenth;
     marks.push({
       x: fraction(range, time) * width,
-      label: i % 5 === 0 ? label(Math.round(time), step) : "",
+      label: i % 10 === 0 ? label(Math.round(time), step) : "",
+      fine: i % 2 !== 0,
     });
   }
   return marks;
