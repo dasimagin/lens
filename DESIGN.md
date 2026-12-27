@@ -10,6 +10,11 @@ recording. Its expandable drawer draws actual message times for each topic
 in the cached neighborhood only. Keep the last sample before the window
 for persistent geometry. Do not confuse unloaded time with empty time.
 
+Tape uses 60-byte index entries. A complete entry commits a chunk.
+The final 60 zero bytes signal a clean close. The packed 28-byte chunk
+header contains a u32 topic ID followed by three u64 values for message
+count, stored size and raw size. All fields are little-endian.
+
 React owns layout and controls. A recording adapter owns indexed chunk reads
 and exposes immutable samples. Interpret demo timestamps as nanoseconds.
 Lens defines FlatBuffers batches with packed positions and RGBA8 colors.

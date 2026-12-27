@@ -42,12 +42,12 @@ test("read Tape writer output and retain static geometry across seeks", async ()
   expect(samples(first, "/rover/3d").length).toBeLessThan(100);
   expect(() => marker(cloud.bytes.subarray(0, 100), 3)).toThrow();
 });
-test("reject a bad index checksum", async () => {
+test("reject a zero-length chunk", async () => {
   const index = new Uint8Array(await file("index").arrayBuffer());
-  index[18] ^= 1;
+  index.fill(0, 16 + 12, 16 + 20);
   await expect(
     openRecording("demo", file("meta"), new Blob([index]), file("data")),
-  ).rejects.toThrow(/checksum/);
+  ).rejects.toThrow(/Invalid Tape recording/);
 });
 test("move and collapse splits without losing panel state", () => {
   const a = panel("3D", ["/a"]),

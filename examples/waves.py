@@ -20,7 +20,7 @@ def record(path: Path, seconds: int):
     frames = seconds * FPS + 1
     if path.exists():
         raise FileExistsError(path)
-    required = frames * (POINTS * 16 + 152) + 1_000_000
+    required = frames * (POINTS * 16 + 144) + 1_000_000
     if shutil.disk_usage(path.parent).free < required:
         raise OSError(f"Need {required:,} free bytes")
 

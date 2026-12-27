@@ -1,3 +1,6 @@
+const INDEX_ENTRY_SIZE = 60;
+const CHUNK_HEADER_SIZE = 28;
+
 export type Topic = { id: number; name: string; type: string; count: number };
 export type Chunk = {
   offset: number;
@@ -64,17 +67,6 @@ function metadata(buffer: ArrayBuffer) {
   return topics;
 }
 
-const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
-  for (let j = 0; j < 8; j++) i = (i >>> 1) ^ (i & 1 ? 0x82f63b78 : 0);
-  return i >>> 0;
-});
-
-function checksum(bytes: Uint8Array) {
-  let crc = -1;
-  for (const b of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ b) & 255];
-  return ~crc >>> 0;
-}
-
 export function directory(
   meta: ArrayBuffer,
   index: ArrayBuffer,
@@ -107,14 +99,10 @@ export function directory(
   const entries: (Pick<Chunk, "offset" | "length" | "count"> & {
     track: Track;
   } & Record<Clock, ReturnType<typeof range>>)[] = [];
-  for (let i = 16; i + 64 <= index.byteLength; i += 64) {
-    const bytes = new Uint8Array(index, i, 60);
-    check(
-      checksum(bytes) === view.getUint32(i + 60, true),
-      "Invalid Tape index checksum",
-    );
+  for (let i = 16; i + INDEX_ENTRY_SIZE <= index.byteLength; i += INDEX_ENTRY_SIZE) {
+    const bytes = new Uint8Array(index, i, INDEX_ENTRY_SIZE);
     if (bytes.every((b) => b === 0)) {
-      check(i + 64 === index.byteLength);
+      check(i + INDEX_ENTRY_SIZE === index.byteLength);
       break;
     }
     const track = topics.get(view.getUint32(i, true));
@@ -126,7 +114,7 @@ export function directory(
     check(
       track &&
         offset >= previous &&
-        length >= 32 + 24 * count &&
+        length >= CHUNK_HEADER_SIZE + 24 * count &&
         offset + length <= dataSize &&
         count > 0,
     );
@@ -169,12 +157,12 @@ export function decode(
   const length = buffer.byteLength;
   check(
     view.getUint32(0, true) === id &&
-      size(view, 8) === chunk.count &&
-      size(view, 16) === length - 32 &&
-      size(view, 24) === length - 32,
+      size(view, 4) === chunk.count &&
+      size(view, 12) === length - CHUNK_HEADER_SIZE &&
+      size(view, 20) === length - CHUNK_HEADER_SIZE,
   );
   const samples: Record<Clock, Sample[]> = { publish: [], source: [] };
-  let p = 32;
+  let p = CHUNK_HEADER_SIZE;
   for (let j = 0; j < chunk.count; j++) {
     const publish = clocks.publish.milliseconds(view.getBigUint64(p, true));
     const source = clocks.source.milliseconds(view.getBigUint64(p + 8, true));
