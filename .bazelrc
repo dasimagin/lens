@@ -1,3 +1,4 @@
 build --conlyopt=-std=c23
 build --incompatible_default_to_explicit_init_py
 build --host_conlyopt=-std=c23
+build --compilation_mode=opt
