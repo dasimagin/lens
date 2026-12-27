@@ -48,7 +48,7 @@ def record(path):
         def topic(name, kind):
             if kind not in types:
                 types[kind] = writer.add_type("lens." + kind, encoding="fbs")
-            return writer.add_topic(name, types[kind])
+            return writer.add_topic(name, types[kind], tape.Compression.ZSTD)
 
         writer.write(topic("/terrain", "Points3D"), terrain(), 0)
         for dim in (3, 2):
