@@ -31,7 +31,9 @@ test("read Tape writer output and retain static geometry across seeks", async ()
   const samples = (data, name) =>
     data.rows.get(tape.tracks.find((t) => t.name === name).id);
   const cloud = samples(first, "/terrain")[0];
-  expect(samples(last, "/terrain")[0]).toBe(cloud);
+  expect(samples(last, "/terrain")[0].bytes).toBe(cloud.bytes);
+  const again = await tape.load(0);
+  expect(samples(again, "/terrain")[0].bytes).toBe(cloud.bytes);
   const mesh = marker(cloud.bytes, 3);
   expect(mesh.count).toBe(1_000_000);
   expect(mesh.positions.buffer).toBe(cloud.bytes.buffer);
@@ -41,13 +43,6 @@ test("read Tape writer output and retain static geometry across seeks", async ()
   expect(latest(samples(first, "/rover/3d"), 40).time).toBeCloseTo(33.333);
   expect(samples(first, "/rover/3d").length).toBeLessThan(100);
   expect(() => marker(cloud.bytes.subarray(0, 100), 3)).toThrow();
-});
-test("reject a zero-length chunk", async () => {
-  const index = new Uint8Array(await file("index").arrayBuffer());
-  index.fill(0, 16 + 12, 16 + 20);
-  await expect(
-    openRecording("demo", file("meta"), new Blob([index]), file("data")),
-  ).rejects.toThrow(/Invalid Tape recording/);
 });
 test("move and collapse splits without losing panel state", () => {
   const a = panel("3D", ["/a"]),
@@ -208,7 +203,7 @@ test("restore last layout including explicit demo switches", () => {
   expect(remaining.items.length).toBe(4);
 });
 
-test("source timeline uses source bounds and reuses the same marker bytes", async () => {
+test("source timeline uses source bounds and returns the same marker bytes", async () => {
   const tape = await openRecording(
     "demo",
     file("meta"),
@@ -221,8 +216,10 @@ test("source timeline uses source bounds and reuses the same marker bytes", asyn
   const id = tape.tracks.find((t) => t.name === "/rover/3d").id;
   const published = (await tape.load(1500)).rows.get(id);
   const captured = (await source.load(1500)).rows.get(id);
-  expect(latest(captured, 1000).bytes).toBe(latest(published, 1100).bytes);
-  expect(latest(captured, 1000).bytes).not.toBe(latest(published, 1000).bytes);
+  expect(latest(captured, 1000).bytes).toEqual(latest(published, 1100).bytes);
+  expect(latest(captured, 1000).bytes).not.toEqual(
+    latest(published, 1000).bytes,
+  );
   expect(latest((await source.load(29900)).rows.get(id), 29900).time).toBe(
     29900,
   );

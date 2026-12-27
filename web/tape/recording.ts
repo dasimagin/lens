@@ -1,11 +1,5 @@
-import {
-  check,
-  decode,
-  directory,
-  type Chunk,
-  type Clock,
-  type Sample,
-} from "./format";
+import { check, type Clock, type Sample, type Topic } from "./format";
+import { Reader, Timeline, type Message } from "./sdk/tape.mjs";
 
 export type WindowData = {
   start: number;
@@ -14,7 +8,7 @@ export type WindowData = {
 };
 export type Recording = {
   name: string;
-  tracks: ReturnType<typeof directory>["tracks"];
+  tracks: Topic[];
   size: number;
   clock: Clock;
   duration: number;
@@ -33,17 +27,12 @@ export function latest(samples: Sample[], time: number) {
   return samples[lo - 1] as Sample | undefined;
 }
 
-function neighborhood(chunks: Chunk[], start: number, end: number) {
-  const selected = [];
-  let prior: Chunk | undefined;
-  for (const chunk of chunks) {
-    if (chunk.start > end) break;
-    if (chunk.end >= start) selected.push(chunk);
-    else if (!prior || chunk.end >= prior.end) prior = chunk;
-  }
-  if (prior) selected.unshift(prior);
-  return selected;
-}
+// Messages of one second.
+type Part = {
+  messages: Message[];
+  before: Map<number, Message>; // last message of each topic before the part
+  after: Map<number, Message>; // last message of each topic by its end
+};
 
 export async function openRecording(
   name: string,
@@ -51,51 +40,97 @@ export async function openRecording(
   index: Blob,
   data: Blob,
 ) {
-  const [m, i, h] = await Promise.all([
-    meta.arrayBuffer(),
-    index.arrayBuffer(),
-    data.slice(0, 16).arrayBuffer(),
-  ]);
-  const { tracks, clocks } = directory(m, i, h, data.size);
-  const cache = new Map<number, Promise<ReturnType<typeof decode>>>();
-  async function load(time: number, clock: Clock): Promise<WindowData> {
-    const start = Math.max(0, time - 1500),
-      end = Math.min(clocks[clock].duration, time + 1500);
-    const active = new Set<number>();
-    const rows = new Map<number, Sample[]>();
-    const pending = tracks.map(async (track) => {
-      const groups = await Promise.all(
-        neighborhood(track.chunks[clock], start, end).map((chunk) => {
-          active.add(chunk.offset);
-          let result = cache.get(chunk.offset);
-          if (!result) {
-            result = data
-              .slice(chunk.offset, chunk.offset + chunk.length)
-              .arrayBuffer()
-              .then((buffer) => decode(buffer, track.id, chunk, clocks));
-            cache.set(chunk.offset, result);
-          }
-          return result.then((samples) => samples[clock]);
-        }),
-      );
-      rows.set(
-        track.id,
-        groups.flat().sort((a, b) => a.time - b.time),
-      );
-    });
-    for (const chunk of cache.keys())
-      if (!active.has(chunk)) cache.delete(chunk);
-    await Promise.all(pending);
-    return { start, end, rows };
+  const reader = await Reader.open({ meta, index, data });
+  const types = new Map(reader.types.map((t) => [t.id, t]));
+  const tracks = reader.topics.map((topic) => {
+    const type = types.get(topic.typeId);
+    return {
+      id: topic.id,
+      name: topic.name,
+      type: type?.encoding === "fbs" ? type.name : "",
+      count: reader.stats.topic(topic.id)?.messageCount ?? 0,
+    };
+  });
+
+  // Every query returns new objects. Reuse the last one of each topic, so that
+  // the renderer does not upload static geometry again after a jump.
+  const held = new Map<number, Message>();
+  function reuse(message: Message) {
+    const last = held.get(message.topicId);
+    return last?.publishTs === message.publishTs &&
+      last.sourceTs === message.sourceTs
+      ? last
+      : message;
   }
+
   function select(clock: Clock): Recording {
+    const range = reader.stats.total[clock];
+    const milliseconds = (ts: bigint) => Number(ts - range.min) / 1e6;
+    const stamp = (m: Message) =>
+      clock === "publish" ? m.publishTs : m.sourceTs;
+    const duration = milliseconds(range.max);
+    const parts = new Map<number, Promise<Part>>();
+
+    async function read(second: number): Promise<Part> {
+      const min = range.min + BigInt(second) * 1_000_000_000n;
+      const prior = parts.get(second - 1);
+      const [known, found] = await Promise.all([
+        prior,
+        reader.query({
+          timeline: clock === "publish" ? Timeline.PUBLISH : Timeline.SOURCE,
+          time: { min, max: min + 999_999_999n },
+          includePrevious: !prior,
+        }),
+      ]);
+      const before = new Map(known?.after);
+      const messages: Message[] = [];
+      for (const m of found) {
+        if (stamp(m) < min) before.set(m.topicId, reuse(m));
+        else messages.push(m);
+      }
+      const ends = new Map(messages.map((m, i) => [m.topicId, i]));
+      const after = new Map(before);
+      for (const [topic, i] of ends) {
+        messages[i] = reuse(messages[i]);
+        after.set(topic, messages[i]);
+      }
+      for (const m of after.values()) held.set(m.topicId, m);
+      return { messages, before, after };
+    }
+
+    async function load(time: number): Promise<WindowData> {
+      const start = Math.max(0, time - 1500),
+        end = Math.min(duration, time + 1500);
+      const first = Math.floor(start / 1000),
+        last = Math.floor(end / 1000);
+      const pending: Promise<Part>[] = [];
+      for (let second = first; second <= last; second++) {
+        const part = parts.get(second) ?? read(second);
+        parts.set(second, part);
+        pending.push(part);
+      }
+      for (const second of parts.keys())
+        if (second < first || second > last) parts.delete(second);
+
+      const loaded = await Promise.all(pending);
+      const rows = new Map<number, Sample[]>(tracks.map((t) => [t.id, []]));
+      for (const m of [
+        ...(loaded[0]?.before.values() ?? []),
+        ...loaded.flatMap((part) => part.messages),
+      ])
+        rows
+          .get(m.topicId)
+          ?.push({ time: milliseconds(stamp(m)), bytes: m.payload });
+      return { start, end, rows };
+    }
+
     return {
       name,
       tracks,
       clock,
       select,
-      duration: clocks[clock].duration,
-      load: (time) => load(time, clock),
+      duration,
+      load,
       size: meta.size + index.size + data.size,
     };
   }

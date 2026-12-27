@@ -20,7 +20,7 @@ def record(path: Path, seconds: int):
     frames = seconds * FPS + 1
     if path.exists():
         raise FileExistsError(path)
-    required = frames * (POINTS * 16 + 144) + 1_000_000
+    required = frames * (POINTS * 16 + 136) + 1_000_000
     if shutil.disk_usage(path.parent).free < required:
         raise OSError(f"Need {required:,} free bytes")
 
@@ -32,7 +32,7 @@ def record(path: Path, seconds: int):
     colors = ctypes.c_ubyte.from_buffer(payload, len(payload) - POINTS * 4)
     started = time.monotonic()
     with tape.Writer(path, chunk_messages=1) as writer:
-        topic = writer.topics.add("/waves", "lens.Points3D", encoding=tape.Encoding.FBS)
+        topic = writer.add_topic("/waves", writer.add_type("lens.Points3D", encoding="fbs"))
         for frame in range(frames):
             fill(ctypes.byref(positions), ctypes.byref(colors), SIDE, frame / FPS)
             writer.write(topic, payload, frame * PERIOD)
@@ -41,10 +41,9 @@ def record(path: Path, seconds: int):
                 print(f"{frame}/{frames - 1} in {elapsed:.1f} s", flush=True)
 
     with tape.Reader(path) as reader:
-        assert reader.finished
         for frame in (0, frames // 2, frames - 1):
             stamp = frame * PERIOD
-            message, = reader.read("/waves", start=stamp, end=stamp)
+            message, = reader.query(time=tape.TimeRange(stamp, stamp))
             fill(ctypes.byref(positions), ctypes.byref(colors), SIDE, frame / FPS)
             assert message.payload == payload and message.publish_ts == stamp
 

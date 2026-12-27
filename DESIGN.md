@@ -10,13 +10,14 @@ recording. Its expandable drawer draws actual message times for each topic
 in the cached neighborhood only. Keep the last sample before the window
 for persistent geometry. Do not confuse unloaded time with empty time.
 
-Tape uses 60-byte index entries. A complete entry commits a chunk.
-The final 60 zero bytes signal a clean close. The packed 28-byte chunk
-header contains a u32 topic ID followed by three u64 values for message
-count, stored size and raw size. All fields are little-endian.
+Read recordings with the Tape TypeScript SDK. Do not parse the files in
+Lens. Load messages in parts of one second and forget the parts outside the
+window. After a jump, ask Tape for the last message of each topic before the
+first part. While playing, take it from the part before. Keep one object for
+such a message, so that static geometry is uploaded to the GPU only once.
 
-React owns layout and controls. A recording adapter owns indexed chunk reads
-and exposes immutable samples. Interpret demo timestamps as nanoseconds.
+React owns layout and controls. A recording adapter owns the Tape reader
+and exposes immutable samples. Interpret timestamps as nanoseconds.
 Lens defines FlatBuffers batches with packed positions and RGBA8 colors.
 Use aligned views of message bytes, then upload once per visible sample to
 a shared WebGPU device. Each viewport owns its camera and depth target.

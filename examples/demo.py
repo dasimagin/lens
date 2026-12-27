@@ -43,8 +43,12 @@ def route(t):
 
 def record(path):
     with tape.Writer(path, chunk_messages=30) as writer:
+        types = {}
+
         def topic(name, kind):
-            return writer.topics.add(name, "lens." + kind, encoding=tape.Encoding.FBS)
+            if kind not in types:
+                types[kind] = writer.add_type("lens." + kind, encoding="fbs")
+            return writer.add_topic(name, types[kind])
 
         writer.write(topic("/terrain", "Points3D"), terrain(), 0)
         for dim in (3, 2):

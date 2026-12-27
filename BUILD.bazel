@@ -21,7 +21,15 @@ genrule(
     tools = [":generate_demo"],
 )
 
+genrule(
+    name = "sdk",
+    srcs = ["@tape//ts:tape"],
+    outs = ["web/tape/sdk/" + name for name in ["tape.mjs", "tape.d.mts", "native.mjs", "native.wasm"]],
+    cmd = "cp $(SRCS) $(RULEDIR)/web/tape/sdk/",
+)
+
 WEB = glob(["web/**/*.ts", "web/**/*.tsx", "web/**/*.css"]) + [
+    ":sdk",
     "index.html",
     "package.json",
     "tsconfig.json",

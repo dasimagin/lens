@@ -42,8 +42,13 @@ bazel_dep(name = "tape")
 git_override(
     module_name = "tape",
     remote = "https://github.com/dasimagin/tape.git",
-    commit = "cfdcc2255e5d338b51f86227e8dc003833a65bda",
-    patches = ["//:tape.patch"],
+    commit = "9cc9c7e7c5a66c93b442b4d1f99dae76525e3bd0",
+)
+
+# Tape needs zstd without threads in WebAssembly.
+single_version_override(
+    module_name = "zstd",
+    patches = ["//:zstd-wasm.patch"],
     patch_strip = 1,
 )
 
