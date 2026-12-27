@@ -23,15 +23,31 @@
   font-size: 1.25rem;
   text-wrap: balance;
 }
-.lens a {
+.lens-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+  margin-top: 1.75rem;
+}
+.lens-actions a {
   display: inline-flex;
   align-items: center;
   gap: .6rem;
-  margin-top: 1.75rem;
   padding: .7rem 1.2rem;
   border: 1px solid #454950;
   border-radius: .7rem;
 }
-.lens a:hover {
+.lens-actions a:hover {
   background: #202329;
+}
+.lens-actions .lens-cta {
+  border-color: #40bfff;
+  color: #071c30;
+  background: #40bfff;
+  font-weight: 600;
+}
+.lens-actions .lens-cta:hover {
+  border-color: #76d2ff;
+  background: #76d2ff;
 }

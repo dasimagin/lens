@@ -1,27 +1,22 @@
-name: Publish documentation
+name: CI
 
 on:
   push:
+    branches: ['**']
+  pull_request:
     branches: [master]
-    paths:
-      - 'docs/**'
-      - '.github/workflows/docs.yml'
-      - '.bazelversion'
-      - '.bazelrc'
-      - 'MODULE.bazel'
-      - 'MODULE.bazel.lock'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: github-pages
-  cancel-in-progress: false
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/master'
+    name: Build and test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -31,13 +26,23 @@ jobs:
         with:
           bazelisk-cache: true
           repository-cache: true
-      - run: bazel build //docs:site
+          disk-cache: true
+      - run: bazel build //...
+      - run: bazel test //...
+      - name: Put the app next to the documentation
+        run: |
+          cp -rL bazel-bin/docs/site site
+          chmod -R u+w site
+          cp -rL bazel-bin/dist site/app
       - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/master'
         with:
-          path: bazel-bin/docs/site
+          path: site
 
   deploy:
+    name: Publish the site
     needs: build
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       pages: write
