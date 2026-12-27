@@ -1,6 +1,6 @@
 footer.player {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) 28px;
+  grid-template-columns: max-content minmax(0, 1fr);
   grid-template-rows: 32px;
   height: auto;
   padding: 0 10px;
@@ -42,10 +42,6 @@ footer.player {
   display: flex;
   align-items: center;
   gap: 4px;
-}
-.drawer-toggle {
-  grid-column: 3;
-  grid-row: 1;
 }
 .player-choice {
   color: #c9cfd8;

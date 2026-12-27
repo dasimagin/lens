@@ -4,11 +4,10 @@ import {
   useRef,
   useState,
   type PointerEvent,
-  type CSSProperties,
 } from "react";
 import type { Recording, WindowData } from "../tape/recording";
 import { at, clamp, fraction, pan, zoom, type Range } from "./ruler";
-import { RulerCanvas, TopicRows } from "./TimelineCanvas";
+import { RulerCanvas } from "./TimelineCanvas";
 import "./Timeline.css";
 
 type Props = {
@@ -16,18 +15,15 @@ type Props = {
   data?: WindowData;
   time: number;
   jump: (t: number) => void;
-  open: boolean;
 };
 
-export function Timeline({ tape, data, time, jump, open }: Props) {
+export function Timeline({ tape, data, time, jump }: Props) {
   const end = tape?.duration ?? 0;
   const [range, setRange] = useState<Range>({ start: 0, span: end });
-  const [height, resize] = useState(166);
   const ruler = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; range: Range; pan: boolean } | null>(null);
   const [width, setWidth] = useState(0);
   const position = fraction(range, time);
-  const expanded = open && !!tape;
 
   useLayoutEffect(() => {
     const node = ruler.current!;
@@ -84,14 +80,6 @@ export function Timeline({ tape, data, time, jump, open }: Props) {
     drag.current = { range, x: e.clientX, pan: e.shiftKey };
     move(e);
   }
-  const gestures = {
-    onPointerDown: begin,
-    onPointerMove: move,
-    onLostPointerCapture: () => {
-      drag.current = null;
-    },
-    onDoubleClick: () => setRange({ start: 0, span: end }),
-  };
   const cachedStart = data ? clamp(fraction(range, data.start), 1) : 0;
   const cachedEnd = data ? clamp(fraction(range, data.end), 1) : 0;
   return (
@@ -99,7 +87,12 @@ export function Timeline({ tape, data, time, jump, open }: Props) {
       <div
         className="ruler"
         ref={ruler}
-        {...gestures}
+        onPointerDown={begin}
+        onPointerMove={move}
+        onLostPointerCapture={() => {
+          drag.current = null;
+        }}
+        onDoubleClick={() => setRange({ start: 0, span: end })}
         role="slider"
         tabIndex={0}
         aria-label="Playback position"
@@ -127,42 +120,8 @@ export function Timeline({ tape, data, time, jump, open }: Props) {
           />
         </div>
       </div>
-      {expanded && (
-        <>
-          <div
-            className="drawer"
-            style={
-              {
-                height,
-                "--rows-height": "min(" + height + "px,65vh)",
-              } as CSSProperties
-            }
-            {...gestures}
-          >
-            <TopicRows tape={tape} data={data} range={range} width={width} />
-          </div>
-          <div
-            className="handle"
-            onPointerDown={(e) =>
-              e.currentTarget.setPointerCapture(e.pointerId)
-            }
-            onPointerMove={(e) => {
-              if (e.currentTarget.hasPointerCapture(e.pointerId))
-                resize(
-                  Math.min(
-                    innerHeight * 0.65,
-                    Math.max(54, innerHeight - e.clientY - 32),
-                  ),
-                );
-            }}
-          />
-        </>
-      )}
       {end > 0 && position >= 0 && position <= 1 && (
-        <div
-          className="playhead-layer"
-          style={{ gridRow: expanded ? "1 / 3" : "1" }}
-        >
+        <div className="playhead-layer">
           <div className="playhead" style={{ left: position * 100 + "%" }} />
         </div>
       )}

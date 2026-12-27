@@ -7,8 +7,7 @@ Users can add, split, move, resize and close Info, 3D and 2D panels.
 Drag topics from Info to assign them to individual views.
 
 The thin player owns one selected clock. The global scrubber covers the
-recording. Its expandable drawer draws actual message times for each topic
-in the cached neighborhood only. Keep the last sample before the window
+recording. Keep the last sample before the window
 for persistent geometry. Do not confuse unloaded time with empty time.
 
 Read recordings with the Tape TypeScript SDK. Do not parse the files in
@@ -108,13 +107,10 @@ Show only elapsed time in the player. Keep total duration in Info.
 
 The main timeline labels elapsed time at adaptive intervals. Like a ruler,
 it has three lengths of ticks: labeled, every fifth and every tenth of the
-labeled interval. Click or drag to seek. Zoom around the pointer with the wheel. Shift-drag pans
-the visible interval. Double-click restores the full range. The local
-topic drawer continues to show only cached timestamps.
-Use one time transform for ticks and cached topic messages. A red flag
-sits above a single vertical hairline spanning the ruler and all open
-rows. It sticks out a little above the player, like a mechanical pointer.
-Keep the drawer aligned when scrolling, resizing and zooming.
+labeled interval. Click or drag to seek. Zoom around the pointer with the
+wheel. Shift-drag pans the visible interval. Double-click restores the full
+range. A red flag sits above a single vertical hairline spanning the ruler.
+It sticks out a little above the player, like a mechanical pointer.
 Keep the jump step inside the time menu. Use anchored menus above the
 player for speed, clock and step, with no native select overlays.
 

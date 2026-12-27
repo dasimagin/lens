@@ -32,6 +32,7 @@
 }
 .playhead-layer {
   grid-column: 2;
+  grid-row: 1;
   position: relative;
   align-self: stretch;
   pointer-events: none;
@@ -50,54 +51,4 @@
   left: -5px;
   border-top: 9px solid #ff615e;
   border-inline: 5.5px solid transparent;
-}
-.drawer {
-  grid-row: 2;
-  grid-column: 1/-1;
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-template-rows: auto;
-  align-items: start;
-  max-height: 65vh;
-  background: var(--panel);
-  overflow-y: auto;
-  scrollbar-width: none;
-  overscroll-behavior: contain;
-}
-.drawer::-webkit-scrollbar {
-  display: none;
-}
-.drawer canvas {
-  position: sticky;
-  height: var(--rows-height);
-  top: 0;
-  grid-column: 2;
-  cursor: crosshair;
-  touch-action: pan-y;
-}
-.track-labels {
-  grid-column: 1;
-  contain: inline-size;
-  overflow: visible;
-  padding-left: 6px;
-  color: #b7bdc8;
-}
-.track-labels div {
-  display: block;
-  line-height: 23px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.handle {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -3px;
-  height: 5px;
-  cursor: ns-resize;
-  z-index: 2;
-}
-.handle:hover {
-  background: #829fc9;
 }

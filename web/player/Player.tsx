@@ -3,14 +3,7 @@ import { shortcut } from "./shortcuts";
 import "./Player.css";
 import { Timeline } from "./Timeline";
 import { useState, useEffect, useEffectEvent, useRef } from "react";
-import {
-  ChevronUp,
-  ChevronDown,
-  Rewind,
-  FastForward,
-  Play,
-  Pause,
-} from "lucide-react";
+import { Rewind, FastForward, Play, Pause } from "lucide-react";
 import type { Recording, WindowData } from "../tape/recording";
 function clock(t: number) {
   const ms = Math.round(t);
@@ -43,7 +36,6 @@ export function Player({
   data?: WindowData;
   ready: boolean;
 }) {
-  const [open, toggle] = useState(false);
   const [running, play] = useState(false);
   const [speed, setSpeed] = useState(1);
   const end = tape?.duration ?? 0;
@@ -150,17 +142,7 @@ export function Player({
         data={data}
         time={time}
         jump={jump}
-        open={open}
       />
-      <button
-        className="drawer-toggle"
-        disabled={!tape}
-        aria-expanded={open}
-        title="Topic timeline"
-        onClick={() => toggle(!open)}
-      >
-        {open ? <ChevronDown /> : <ChevronUp />}
-      </button>
     </footer>
   );
 }
