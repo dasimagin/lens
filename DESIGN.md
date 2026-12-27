@@ -81,7 +81,8 @@ editing or navigating menus.
 
 Overlay headers on the scene without changing canvas size on hover. At
 rest show only a contrast-adaptive title. Reveal controls when the pointer enters
-the 27 px header strip. Keep them visible for keyboard focus, title editing
+the 27 px header strip. The strip is half transparent, so the scene stays
+visible under it. Keep them visible for keyboard focus, title editing
 or an open popup. Keep controls accessible on touch screens.
 Reserve space for Info text and retain a visible drag target.
 

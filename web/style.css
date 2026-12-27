@@ -317,7 +317,7 @@ section > header {
   position: absolute;
   inset: 0 0 auto;
   z-index: 1;
-  background: var(--bar);
+  background: color-mix(in srgb, var(--bar) 50%, transparent);
 }
 @media (hover: hover) {
   section
